@@ -1,6 +1,8 @@
-function App() {
+import { Outlet } from "react-router"
 
-  return <></>
+function App() {
+  return <Outlet>
+  </Outlet>
 }
 
 export default App
