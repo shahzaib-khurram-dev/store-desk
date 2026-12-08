@@ -16,6 +16,7 @@ import MailIcon from '@mui/icons-material/Mail';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { Avatar } from '@mui/material';
+import { Link, useNavigate } from 'react-router';
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -65,6 +66,7 @@ export default function PrimarySearchAppBar() {
     const isMenuOpen = Boolean(anchorEl);
     const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
     const cred = JSON.parse(localStorage.getItem('credentials')!)
+    const navigate = useNavigate()
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -100,8 +102,17 @@ export default function PrimarySearchAppBar() {
             open={isMenuOpen}
             onClose={handleMenuClose}
         >
-            <MenuItem onClick={handleMenuClose}>Profile</MenuItem>
+            <MenuItem onClick={handleMenuClose}>{cred ? cred.firstName : <Link style={{ textDecoration: 'none' }} to='/login'>Login</Link>}</MenuItem>
             <MenuItem onClick={handleMenuClose}>My account</MenuItem>
+            {
+                cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
+                    localStorage.clear()
+                    navigate('/', { replace: true })
+                    handleMenuClose()
+                }}>
+                    Logout
+                </MenuItem>
+            }
         </Menu>
     );
 
@@ -142,7 +153,7 @@ export default function PrimarySearchAppBar() {
                 </IconButton>
                 <p>Notifications</p>
             </MenuItem>
-            <MenuItem onClick={handleProfileMenuOpen}>
+            <MenuItem>
                 {!cred
                     ? <IconButton
                         size="large"
@@ -157,8 +168,17 @@ export default function PrimarySearchAppBar() {
                         <Avatar alt="user avatar" src={cred.image} />
                     </IconButton>
                 }
-                <p>Profile</p>
+                <p style={{ paddingLeft: '8px' }}>{cred ? cred.firstName : <Link style={{ textDecoration: 'none' }} to='/login'>Login</Link>}</p>
             </MenuItem>
+            {
+                cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
+                    localStorage.clear()
+                    navigate('/', { replace: true })
+                    handleMenuClose()
+                }}>
+                    Logout
+                </MenuItem>
+            }
         </Menu>
     );
 
@@ -195,7 +215,7 @@ export default function PrimarySearchAppBar() {
                     <Box sx={{ flexGrow: 1 }} />
                     <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
                         <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-                            <Badge badgeContent={4} color="error">
+                            <Badge color="error">
                                 <MailIcon />
                             </Badge>
                         </IconButton>
@@ -204,7 +224,7 @@ export default function PrimarySearchAppBar() {
                             aria-label="show 17 new notifications"
                             color="inherit"
                         >
-                            <Badge badgeContent={17} color="error">
+                            <Badge>
                                 <NotificationsIcon />
                             </Badge>
                         </IconButton>

@@ -1,13 +1,22 @@
-import { Box, Button, Checkbox, Container, FormControlLabel, IconButton, InputAdornment, Paper, TextField, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Paper from "@mui/material/Paper";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { Visibility, VisibilityOff } from "@mui/icons-material"
 import { useState } from "react";
 import { loginUser } from "../api/auth";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
     const navigate = useNavigate()
+    const location = useLocation()
+    const backTo = location.state?.from || '/'
 
     async function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault()
@@ -19,7 +28,7 @@ export default function Login() {
 
         try {
             await loginUser(fd.username, fd.password)
-            navigate('/', { replace: true })
+            navigate(backTo, { replace: true })
         } catch (e: any) {
             setError(e.message)
         }
@@ -63,8 +72,6 @@ export default function Login() {
                             }
                         }}
                     />
-                    <FormControlLabel control={<Checkbox name="rememberMe" />}
-                        label={<Typography variant="body2">Remember me</Typography>} />
                     <Button type="submit" variant="contained" fullWidth size="large" disabled={false}>
                         Sign In
                     </Button>
