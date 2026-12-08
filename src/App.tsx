@@ -1,6 +1,12 @@
-function App() {
+import { Outlet } from "react-router"
+import Header from './components/Header'
 
-  return <></>
+function App() {
+  return <>
+    <Header />
+    <Outlet>
+    </Outlet>
+  </>
 }
 
 export default App

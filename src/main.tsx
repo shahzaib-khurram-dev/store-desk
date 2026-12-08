@@ -1,9 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { CssBaseline } from '@mui/material'
 import App from './App.tsx'
+import Home from './pages/Home.tsx'
+import Login from './pages/Login.tsx'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <App />,
+    children: [
+      {
+        path: '/',
+        element: <Home />,
+      }
+    ]
+  },
+  {
+    path: '/login',
+    element: <Login />
+  }
+])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <CssBaseline />
+    <RouterProvider router={router}>
+
+    </RouterProvider>
   </StrictMode>,
 )
