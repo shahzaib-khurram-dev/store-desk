@@ -16,7 +16,7 @@ import MailIcon from '@mui/icons-material/Mail';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { Avatar } from '@mui/material';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -58,7 +58,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     },
 }));
 
-export default function PrimarySearchAppBar() {
+export default function PrimarySearchAppBar({ setOptions }) {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [mobileMoreAnchorEl, setMobileMoreAnchorEl] =
         React.useState<null | HTMLElement>(null);
@@ -67,6 +67,8 @@ export default function PrimarySearchAppBar() {
     const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
     const cred = JSON.parse(localStorage.getItem('credentials')!)
     const navigate = useNavigate()
+    const location = useLocation()
+    const [search, setSearch] = React.useState('')
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -102,7 +104,7 @@ export default function PrimarySearchAppBar() {
             open={isMenuOpen}
             onClose={handleMenuClose}
         >
-            <MenuItem onClick={handleMenuClose}>{cred ? cred.firstName : <Link style={{ textDecoration: 'none' }} to='/login'>Login</Link>}</MenuItem>
+            <MenuItem onClick={handleMenuClose}>{cred ? cred.firstName : <Link style={{ textDecoration: 'none' }} to='/login' state={{ from: location.pathname + location.search }}>Login</Link>}</MenuItem>
             <MenuItem onClick={handleMenuClose}>My account</MenuItem>
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
@@ -182,6 +184,18 @@ export default function PrimarySearchAppBar() {
         </Menu>
     );
 
+    function handleInput(e: React.ChangeEvent) {
+        setOptions((prev: any) => {
+            const newOpt = new URLSearchParams(prev)
+            e.target.value === ''
+                ? newOpt.delete('search')
+                : newOpt.set('search', e.target.value.replace(' ', '%20'))
+            return newOpt
+        })
+        location.pathname !== '/' && navigate('/')
+        setSearch(e.target.value)
+    }
+
     return (
         <Box sx={{ flexGrow: 1 }}>
             <AppBar position="static">
@@ -208,6 +222,8 @@ export default function PrimarySearchAppBar() {
                             <SearchIcon />
                         </SearchIconWrapper>
                         <StyledInputBase
+                            value={search}
+                            onChange={handleInput}
                             placeholder="Search…"
                             inputProps={{ 'aria-label': 'search' }}
                         />
