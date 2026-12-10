@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react'
-import { addToCart, editCart } from '../api/cartApi'
+import { editCart } from '../api/cartApi'
 
 const CartContext = createContext(null)
 
