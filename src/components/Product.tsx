@@ -6,16 +6,25 @@ import CardMedia from "@mui/material/CardMedia";
 import Chip from "@mui/material/Chip";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
+import { addToCart, editCart } from "../api/cartApi";
+import { isLoggedIn, refreshAccessToken } from "../api/auth";
+import { useState } from "react";
+import { useCart } from "../contexts/CartContext";
 
 interface productProp {
+    id: number,
     image: string,
     title: string,
     category: string,
     price: number,
     rating: number,
+    cart: any,
+    setCart: any
 }
 
-export default function Product({ image, title, category, price, rating }: productProp) {
+export default function Product({ id, image, title, category, price, rating }: productProp) {
+    const { handleCart } = useCart()
+
     return <Card variant="outlined" sx={{
         height: "440px",
         borderRadius: 3,
@@ -54,7 +63,13 @@ export default function Product({ image, title, category, price, rating }: produ
             <Typography variant="h6" sx={{ fontWeight: 700, mt: 'auto', pt: 1 }}>
                 ${price.toLocaleString()}
             </Typography>
-            <Button variant="contained" fullWidth sx={{ mt: 1, borderRadius: 2, textTransform: 'none', fontWeight: 600, py: 1 }}>
+            <Button variant="contained" fullWidth sx={{ mt: 1, borderRadius: 2, textTransform: 'none', fontWeight: 600, py: 1 }}
+                onClick={e => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleCart(e, id, 1)
+                }}
+            >
                 Add to Cart
             </Button>
         </CardContent>
