@@ -5,6 +5,7 @@ import { CssBaseline } from '@mui/material'
 import App from './App.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
+import ProductDetails from './pages/ProductDetails.tsx'
 
 const router = createBrowserRouter([
   {
@@ -14,6 +15,10 @@ const router = createBrowserRouter([
       {
         path: '/',
         element: <Home />,
+      },
+      {
+        path: '/products/:id',
+        element: <ProductDetails />
       }
     ]
   },
