@@ -18,8 +18,8 @@ export async function loginUser(username: string | any, password: string | any) 
 }
 
 export async function isLoggedIn() {
-    const cred = JSON.parse(localStorage.getItem('credentials')!)
-    if (!cred.accessToken)
+    const cred = JSON.parse(localStorage.getItem('credentials'))
+    if (!cred || !cred.accessToken)
         return false
 
     const res = await fetch(`${BASE_URL}/auth/me`, {
@@ -31,7 +31,7 @@ export async function isLoggedIn() {
     })
     const data = await res.json()
 
-    return Object.keys(data).length > 0 ? true : false
+    return Object.keys(data).length > 0 ? cred : false
 }
 
 export async function refreshAccessToken() {

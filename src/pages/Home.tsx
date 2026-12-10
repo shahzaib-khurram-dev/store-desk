@@ -11,7 +11,7 @@ import { fetchProducts } from '../api/productApi'
 import Error from '../components/Error'
 
 export default function Home() {
-    const { data, options, setData, setOptions } = useOutletContext()
+    const { data, options, setData, setOptions, cart, setCart } = useOutletContext()
     const [error, setError] = useState(null)
 
     useEffect(() => {
@@ -35,13 +35,20 @@ export default function Home() {
                     : data
                         ? data.products.map((product: any) => {
                             return <Grid size={{ xs: 6, md: 4, sm: 3 }} key={product.id} >
-                                <Link to={`/products/${product.id}`} state={product} style={{ textDecoration: 'none' }}>
+                                <Link to={`/products/${product.id}`}
+                                    state={product}
+                                    style={{ textDecoration: 'none' }}
+                                    onClick={e => e.target.closest('button')&& e.preventDefault()}
+                                >
                                     <Product
+                                        id={product.id}
                                         image={product.thumbnail}
                                         title={product.title}
                                         price={product.price}
                                         rating={product.rating}
                                         category={product.category}
+                                        cart={cart}
+                                        setCart={setCart}
                                     />
                                 </Link>
                             </Grid>

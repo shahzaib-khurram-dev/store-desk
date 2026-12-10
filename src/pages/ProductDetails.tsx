@@ -10,6 +10,7 @@ import { useLocation, Link, useParams } from 'react-router'
 import { fetchProduct, fetchRelatedProducts } from '../api/productApi'
 import DetailSkeleton from '../components/DetailSkeleton'
 import Error from '../components/Error'
+import { useCart } from '../contexts/CartContext'
 
 export default function ProductDetails() {
     const { id } = useParams()
@@ -17,8 +18,11 @@ export default function ProductDetails() {
     const [product, setProduct] = useState(location.state)
     const [related, setRelated] = useState([])
     const [error, setError] = useState(null)
+    const [qty, setQty] = useState(1) 
+    const { handleCart } = useCart()
 
     useEffect(() => {
+        setQty(1)
         if (product) {
             fetchRelatedProducts(product.category)
         }
@@ -88,6 +92,8 @@ export default function ProductDetails() {
                             type="number"
                             label="Qty"
                             size="small"
+                            value={qty}
+                            onChange={e => e.target.value > 0 && setQty(e.target.value)}
                             sx={{ width: 90 }}
                         />
                         <Button
@@ -95,6 +101,7 @@ export default function ProductDetails() {
                             size="large"
                             startIcon={<AddShoppingCartIcon />}
                             sx={{ flex: 1 }}
+                            onClick={_ => handleCart(_, id, qty)}
                         >
                             Add to Cart
                         </Button>
