@@ -6,6 +6,7 @@ import StepLabel from '@mui/material/StepLabel'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { Outlet, useLocation } from 'react-router'
+import ErrorBoundary from '../components/ErrorBoundary'
 
 export default function Checkout() {
     const location = useLocation()
@@ -37,7 +38,9 @@ export default function Checkout() {
         <Grid container spacing={2} sx={{ alignItems: "center", justifyContent: 'center' }}>
             <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
-                    <Outlet></Outlet>
+                    <ErrorBoundary>
+                        <Outlet></Outlet>
+                    </ErrorBoundary>
                 </Stack>
             </Grid>
         </Grid>

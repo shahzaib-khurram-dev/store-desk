@@ -1,4 +1,7 @@
+import { refreshAccessToken } from "./auth"
+
 const BASE_URL = import.meta.env.VITE_API_URL
+const cred = JSON.parse(localStorage.getItem('credentials'))
 
 export async function fetchProducts(options: any, signal: AbortSignal) {
     let FINAL_URL = `${BASE_URL}/products`
@@ -39,4 +42,39 @@ export async function fetchRelatedProducts(category: string) {
     const res = await fetch(`${BASE_URL}/products/category/${category}`)
     if (!res.ok) throw new Error("No related Products")
     return await res.json()
+}
+
+export async function updateProduct(id: number, data: any) {
+    const res = await fetch(`${BASE_URL}/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    })
+    if (!res.ok) throw new Error("Couldn't update product")
+    return await res.json()
+}
+
+export async function addProduct(data: any) {
+    const res = await fetch(`${BASE_URL}/products/add`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    })
+    if (!res.ok) throw new Error("Couldn't add product")
+    return await res.json()
+}
+
+export async function deleteProduct(id: number) {
+    const res = await fetch(`${BASE_URL}/products/${id}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${cred.accessToken}`
+        }
+    })
+    if (res.status === 401) {
+        await refreshAccessToken()
+        return await deleteProduct(id)
+    }
+    const data = await res.json()
+    return data
 }

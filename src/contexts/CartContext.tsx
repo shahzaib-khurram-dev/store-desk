@@ -30,7 +30,7 @@ export default function CartProvider({ children }) {
             }
         }
         else {
-            editCart({ id, quantity })
+            editCart(null, { id, quantity })
                 .then(res => {
                     if (res.code === 'TOKEN_EXPIRED') return
                     setCartId(res.id)
