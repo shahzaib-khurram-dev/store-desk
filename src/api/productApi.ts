@@ -1,7 +1,6 @@
 import { refreshAccessToken } from "./auth"
 
 const BASE_URL = import.meta.env.VITE_API_URL
-const cred = JSON.parse(localStorage.getItem('credentials'))
 
 export async function fetchProducts(options: any, signal: AbortSignal) {
     let FINAL_URL = `${BASE_URL}/products`
@@ -64,7 +63,8 @@ export async function addProduct(data: any) {
     return await res.json()
 }
 
-export async function deleteProduct(id: number) {
+export async function deleteProduct(id: number, retry = 0) {
+    const cred = JSON.parse(localStorage.getItem('credentials'))
     const res = await fetch(`${BASE_URL}/products/${id}`, {
         method: 'DELETE',
         headers: {
@@ -72,8 +72,9 @@ export async function deleteProduct(id: number) {
         }
     })
     if (res.status === 401) {
+        if (retry > 1) throw new Error("Couldn't delete roducts")
         await refreshAccessToken()
-        return await deleteProduct(id)
+        return await deleteProduct(id, retry + 1)
     }
     const data = await res.json()
     return data

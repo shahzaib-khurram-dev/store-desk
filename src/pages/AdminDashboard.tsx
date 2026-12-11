@@ -13,6 +13,7 @@ export default function AdminDashboard() {
     const categories = {}
     const ratings = productData?.products.filter(p => p.rating > 0)
     const lowStock = productData?.products.filter(p => p.stock < 10)
+
     productData?.products.forEach(p => {
         categories[p.category] = (categories[p.category] || 0) + 1
     })
@@ -109,8 +110,11 @@ export default function AdminDashboard() {
                             {i + 1}
                         </Avatar>
                         <ListItemText
-                            primary={c[0]}
-                            primaryTypographyProps={{ sx: { fontWeight: 600, textTransform: 'capitalize' } }}
+                            primary={
+                                <Typography sx={{ fontWeight: 600, textTransform: 'capitalize' }}>
+                                    {c[0]}
+                                </Typography>
+                            }
                         />
                         <Chip label={`${c[1]} products`} size="small" sx={{ fontWeight: 700 }} />
                     </ListItem>

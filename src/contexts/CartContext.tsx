@@ -22,7 +22,7 @@ export default function CartProvider({ children }) {
                         setCart(res)
                     })
             } else {
-                editCart(cartId, [...cart.products, { id, quantity }])
+                editCart(cartId, [...cart?.products, { id, quantity }])
                     .then(res => {
                         if (res.code === 'TOKEN_EXPIRED') return
                         setCart(res)
