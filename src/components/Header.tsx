@@ -9,15 +9,17 @@ import InputBase from '@mui/material/InputBase';
 import Badge from '@mui/material/Badge';
 import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
-import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { Avatar } from '@mui/material';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useCart } from '../contexts/CartContext';
+import { useTheme } from '@emotion/react';
+import { DarkModeOutlined, LightModeOutlined } from '@mui/icons-material';
+import { useThemePref } from '../contexts/ThemeContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -70,6 +72,9 @@ export default function PrimarySearchAppBar({ setOptions }) {
     const location = useLocation()
     const [search, setSearch] = React.useState('')
     const { cart, setCart } = useCart()
+    const { toggleMode } = useThemePref()
+    const { palette: { mode } } = useTheme()
+    const { toggleCurrency, currency } = useCurrency()
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -106,7 +111,12 @@ export default function PrimarySearchAppBar({ setOptions }) {
             onClose={handleMenuClose}
         >
             <MenuItem onClick={handleMenuClose}>{cred ? cred.firstName : <Link style={{ textDecoration: 'none' }} to='/login' state={{ from: location.pathname + location.search }}>Login</Link>}</MenuItem>
-            <MenuItem onClick={handleMenuClose}>My account</MenuItem>
+            {
+                cred && cred.role === 'admin'
+                    ? <MenuItem onClick={handleMenuClose}>
+                        <Link style={{ textDecoration: 'none', color: 'text.secondary' }} to='/admin' state={{ from: location.pathname + location.search }}>Admin</Link>
+                    </MenuItem> : null
+            }
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
                     localStorage.clear()
@@ -145,6 +155,12 @@ export default function PrimarySearchAppBar({ setOptions }) {
                 </IconButton>
                 <p>Cart</p>
             </MenuItem>
+            {
+                cred && cred.role === 'admin'
+                    ? <MenuItem onClick={handleMenuClose}>
+                        <Link style={{ textDecoration: 'none' }} to='/admin' state={{ from: location.pathname + location.search }}>Admin</Link>
+                    </MenuItem> : null
+            }
             <MenuItem>
                 {!cred
                     ? <IconButton
@@ -218,13 +234,22 @@ export default function PrimarySearchAppBar({ setOptions }) {
                             </Badge>
                         </IconButton>
                         <IconButton
-                            size="large"
-                            aria-label="show 17 new notifications"
+                            size="small"
                             color="inherit"
+                            onClick={toggleCurrency}
                         >
-                            <Badge>
-                                <NotificationsIcon />
-                            </Badge>
+                            {
+                                currency === 'pkr' ? 'USD' : 'PKR'
+                            }
+                        </IconButton>
+                        <IconButton
+                            size="large"
+                            color="inherit"
+                            onClick={toggleMode}
+                        >
+                            {
+                                mode === 'light' ? <DarkModeOutlined /> : <LightModeOutlined />
+                            }
                         </IconButton>
                         <IconButton
                             size="large"

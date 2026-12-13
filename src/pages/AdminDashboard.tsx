@@ -28,7 +28,6 @@ export default function AdminDashboard() {
             setSortedByStock(res[1])
         })
         getUsers().then(res => {
-            console.log('run', res)
             setTotalUsers(res)
         })
     }, [])
@@ -82,7 +81,7 @@ export default function AdminDashboard() {
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                <Card sx={{ borderRadius: 3, borderLeft: '4px solid #d32f2f', bgcolor: '#fff5f5' }}>
+                <Card sx={{ borderRadius: 3, borderLeft: '4px solid #d32f2f', bgcolor: 'theme.palette.background.paper' }}>
                     <CardContent>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Typography color="text.secondary" sx={{ fontSize: 14 }}>Low Stock (&lt; 10)</Typography>

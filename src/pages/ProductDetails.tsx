@@ -11,6 +11,7 @@ import { fetchProduct, fetchRelatedProducts } from '../api/productApi'
 import DetailSkeleton from '../components/DetailSkeleton'
 import Error from '../components/Error'
 import { useCart } from '../contexts/CartContext'
+import { useCurrency } from '../contexts/CurrencyContext'
 
 export default function ProductDetails() {
     const { id } = useParams()
@@ -18,8 +19,10 @@ export default function ProductDetails() {
     const [product, setProduct] = useState(location.state)
     const [related, setRelated] = useState([])
     const [error, setError] = useState(null)
-    const [qty, setQty] = useState(1) 
+    const [qty, setQty] = useState(1)
     const { handleCart } = useCart()
+    const { formatCur } = useCurrency()
+
 
     useEffect(() => {
         setQty(1)
@@ -27,13 +30,13 @@ export default function ProductDetails() {
             fetchRelatedProducts(product.category)
         }
         fetchProduct(id)
-        .then(data => {
-            setProduct(data)
-            fetchRelatedProducts(data.category)
-            .then(res => setRelated(res.products))
+            .then(data => {
+                setProduct(data)
+                fetchRelatedProducts(data.category)
+                    .then(res => setRelated(res.products))
+                    .catch(err => setError(err.message))
+            })
             .catch(err => setError(err.message))
-        })
-        .catch(err => setError(err.message))
         window.scrollTo({ top: 0, behavior: 'instant' })
     }, [id])
 
@@ -78,9 +81,9 @@ export default function ProductDetails() {
                     <Divider sx={{ my: 2 }} />
 
                     <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
-                        <Typography variant="h4" sx={{ fontWeight: 700 }}>${discountedPrice}</Typography>
+                        <Typography variant="h4" sx={{ fontWeight: 700 }}>{formatCur(discountedPrice)}</Typography>
                         <Typography variant="h6" color="text.secondary" sx={{ textDecoration: 'line-through' }}>
-                            ${product.price.toLocaleString()}
+                            {formatCur(product.price)}
                         </Typography>
                         <Chip label={`-${product.discountPercentage}%`} color="error" size="small" />
                     </Box>
@@ -171,7 +174,7 @@ export default function ProductDetails() {
                                     <Typography variant="caption" color="text.secondary">({item.rating})</Typography>
                                 </Box>
                                 <Typography variant="h6" sx={{ fontWeight: 700, mt: 1, color: 'text.primary' }}>
-                                    ${item.price}
+                                    {formatCur(item.price)}
                                 </Typography>
                             </CardContent>
                         </Card>

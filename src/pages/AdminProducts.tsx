@@ -11,6 +11,7 @@ import AddIcon from '@mui/icons-material/Add'
 import { fetchProducts, fetchCategories, deleteProduct, updateProduct } from '../api/productApi'
 import { handleAdd } from '../api/adminApi'
 import { Cancel, Description, SaveOutlined } from '@mui/icons-material'
+import { useCurrency } from '../contexts/CurrencyContext'
 
 export default function AdminProducts() {
     const [products, setProducts] = useState([])
@@ -25,6 +26,7 @@ export default function AdminProducts() {
     const [editingId, setEditingId] = useState(null)
     const [editedData, setEditedData] = useState({})
     const handleChange = (e: ChangeEvent, key: string) => setEditedData(prev => ({ ...prev, [key]: e.target.value }))
+    const { formatCur } = useCurrency()
 
     useEffect(() => {
         const controller = new AbortController()
@@ -142,7 +144,7 @@ export default function AdminProducts() {
                                     {p.id === editingId ? <TextField onChange={e => handleChange(e, 'title')} value={editedData?.title} variant='standard' size='small' fullWidth error={errors?.title && true} helperText={errors?.title} /> : p.title}
                                 </TableCell>
                                 <TableCell>
-                                    {p.id === editingId ? <TextField type='tel' onChange={e => handleChange(e, 'price')} value={editedData?.price} variant='standard' size='small' error={errors?.price && true} helperText={errors?.price} /> : `$${p.price.toLocaleString()}`}
+                                    {p.id === editingId ? <TextField type='tel' onChange={e => handleChange(e, 'price')} value={editedData?.price} variant='standard' size='small' error={errors?.price && true} helperText={errors?.price} /> : formatCur(p.price)}
                                 </TableCell>
                                 <TableCell>
                                     {p.id === editingId ? <TextField type='tel' onChange={e => handleChange(e, 'stock')} value={editedData?.stock} variant='standard' size='small' error={errors?.stock && true} helperText={errors?.stock} /> : p.stock}

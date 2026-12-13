@@ -17,9 +17,11 @@ import { useCart } from "../contexts/CartContext"
 import { Link, useLocation, useNavigate } from 'react-router'
 import { isLoggedIn } from '../api/auth'
 import { useEffect } from 'react'
+import { useCurrency } from '../contexts/CurrencyContext'
 
 export default function Cart() {
     const { cart, handleCart } = useCart()
+    const { formatCur } = useCurrency()
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -78,7 +80,7 @@ export default function Cart() {
                                             )}
                                         </Box>
                                         <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize', mt: 0.3 }}>{item.category}</Typography>
-                                        <Typography variant="body2" color="text.secondary">${item.price.toFixed(2)} each</Typography>
+                                        <Typography variant="body2" color="text.secondary">{formatCur(item.price)} each</Typography>
 
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1.5 }}>
                                             <Paper variant="outlined" sx={{ display: 'flex', alignItems: 'center', borderRadius: 2, overflow: 'hidden' }}>
@@ -95,10 +97,10 @@ export default function Cart() {
                                     </Box>
 
                                     <Box sx={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
-                                        <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>${item.discountedTotal.toFixed(2)}</Typography>
+                                        <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>{formatCur(item.discountedTotal)}</Typography>
                                         {item.discountPercentage > 0 && (
                                             <Typography variant="caption" color="text.secondary" sx={{ textDecoration: 'line-through' }}>
-                                                ${item.total}
+                                                {formatCur(item.total)}
                                             </Typography>
                                         )}
                                         <IconButton color="error" size="small" onClick={e => handleCart(e, item.id, 0)} aria-label="Remove item" sx={{ mt: 0.5 }}>
@@ -117,29 +119,25 @@ export default function Cart() {
 
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.8 }}>
                             <Typography variant="body2" color="text.secondary">Subtotal</Typography>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>${subtotal.toFixed(2)}</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{formatCur(subtotal)}</Typography>
                         </Box>
 
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.8 }}>
                             <Typography variant="body2" color="text.secondary">Discount</Typography>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }} color="success.main">-{discount ? `${discount.toFixed(2)}` : '$0.00'}</Typography>
-                        </Box>
-
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.8 }}>
-                            <Typography variant="body2" color="text.secondary">Shipping</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }} color="success.main">-{discount ? `${formatCur(discount)}` : '$0.00'}</Typography>
                         </Box>
 
                         <Divider sx={{ my: 2 }} />
 
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                             <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>Total</Typography>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>${total.toFixed(2)}</Typography>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>{formatCur(total)}</Typography>
                         </Box>
 
                         <Button fullWidth variant="contained" size="large" disabled={products.length === 0} sx={{ mb: 1, borderRadius: 2, py: 1.4, textTransform: 'none', fontWeight: 700 }}
                             onClick={e => navigate('/checkout/address')}
                         >
-                            Checkout • ${total.toFixed(2)}
+                            Checkout • {formatCur(total)}
                         </Button>
                         <Button component={Link} to="/" fullWidth variant="outlined" size="large" sx={{ borderRadius: 2, py: 1.2, textTransform: 'none', fontWeight: 600 }}>
                             Continue Shopping
