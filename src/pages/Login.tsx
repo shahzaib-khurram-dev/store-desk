@@ -17,6 +17,7 @@ export default function Login() {
     const navigate = useNavigate()
     const location = useLocation()
     const backTo = location.state?.from || '/'
+    console.log(location.state)
 
     async function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault()
