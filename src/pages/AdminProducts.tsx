@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import {
-    Box, Button, Dialog, DialogActions, DialogTitle,
-    FormControl, IconButton, InputLabel, MenuItem, Pagination,
+    Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
+    FormControl, Grid, IconButton, InputLabel, MenuItem, Pagination,
     Paper, Select, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
-import { fetchProducts, fetchCategories, deleteProduct } from '../api/productApi'
+import { fetchProducts, fetchCategories, deleteProduct, updateProduct } from '../api/productApi'
+import { handleAdd } from '../api/adminApi'
+import { Cancel, Description, SaveOutlined } from '@mui/icons-material'
 
 export default function AdminProducts() {
     const [products, setProducts] = useState([])
@@ -18,6 +20,11 @@ export default function AdminProducts() {
     const [search, setSearch] = useState('')
     const [category, setCategory] = useState('')
     const [deleteId, setDeleteId] = useState(null)
+    const [addOpen, setAddOpen] = useState(null)
+    const [errors, setErrors] = useState(null)
+    const [editingId, setEditingId] = useState(null)
+    const [editedData, setEditedData] = useState({})
+    const handleChange = (e: ChangeEvent, key: string) => setEditedData(prev => ({ ...prev, [key]: e.target.value }))
 
     useEffect(() => {
         const controller = new AbortController()
@@ -49,11 +56,28 @@ export default function AdminProducts() {
         setDeleteId(null)
     }
 
+    async function handleSave(e, id) {
+        let res
+        setErrors(null)
+        try {
+            res = await updateProduct(id, editedData)
+            console.log(res)
+            if (res.id) {
+                setProducts(prev => prev.map(p => p.id === res.id ? res : p))
+                setEditingId(null)
+            } else {
+                setErrors(res)
+            }
+        } catch (err) {
+            console.dir(err)
+        }
+    }
+
     return (
         <Paper sx={{ maxWidth: 1100, mx: 'auto', mt: 4, p: 4, borderRadius: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>Manage Products</Typography>
-                <Button variant="contained" startIcon={<AddIcon />}>Add Product</Button>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>Add Product</Button>
             </Box>
 
             <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
@@ -72,9 +96,7 @@ export default function AdminProducts() {
                         onChange={(e) => { setCategory(e.target.value); setPage(1) }}
                     >
                         <MenuItem value="">All</MenuItem>
-                        {categories.map((c) => (
-                            <MenuItem key={c} value={c}>{c}</MenuItem>
-                        ))}
+                        {categories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                     </Select>
                 </FormControl>
             </Box>
@@ -92,20 +114,70 @@ export default function AdminProducts() {
                             <TableCell sx={{ fontWeight: 700 }} align="right">Actions</TableCell>
                         </TableRow>
                     </TableHead>
-                    <TableBody>
+                    <TableBody onClick={e => {
+                        e.stopPropagation()
+                        const clicked = e.target.closest('[data-action]')
+                        if (clicked?.dataset?.action === 'edit') {
+                            setEditingId(Number(clicked.dataset.id))
+                            const item = products.find(p => p.id == clicked?.dataset?.id)
+                            setEditedData({
+                                title: item.title,
+                                category: item.category,
+                                brand: item.brand,
+                                price: item.price,
+                                stock: item.stock,
+                                description: item.description
+                            })
+                            setErrors(null)
+                        }
+                        if (clicked?.dataset?.action === 'delete')
+                            setDeleteId(clicked.dataset.id)
+                    }}>
                         {products.map((p) => (
                             <TableRow key={p.id}>
                                 <TableCell>
                                     <Box component="img" src={p.thumbnail} alt={p.title} sx={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 1 }} />
                                 </TableCell>
-                                <TableCell>{p.title}</TableCell>
-                                <TableCell>${p.price.toLocaleString()}</TableCell>
-                                <TableCell>{p.stock}</TableCell>
-                                <TableCell>{p.brand}</TableCell>
-                                <TableCell>{p.category}</TableCell>
+                                <TableCell>
+                                    {p.id === editingId ? <TextField onChange={e => handleChange(e, 'title')} value={editedData?.title} variant='standard' size='small' fullWidth error={errors?.title && true} helperText={errors?.title} /> : p.title}
+                                </TableCell>
+                                <TableCell>
+                                    {p.id === editingId ? <TextField type='tel' onChange={e => handleChange(e, 'price')} value={editedData?.price} variant='standard' size='small' error={errors?.price && true} helperText={errors?.price} /> : `$${p.price.toLocaleString()}`}
+                                </TableCell>
+                                <TableCell>
+                                    {p.id === editingId ? <TextField type='tel' onChange={e => handleChange(e, 'stock')} value={editedData?.stock} variant='standard' size='small' error={errors?.stock && true} helperText={errors?.stock} /> : p.stock}
+                                </TableCell>
+                                <TableCell>
+                                    {p.id === editingId ? <TextField onChange={e => handleChange(e, 'brand')} value={editedData?.brand} variant='standard' size='small' error={errors?.brand && true} helperText={errors?.brand} /> : p.brand}
+                                </TableCell>
+                                <TableCell>
+                                    {p.id === editingId
+                                        ? <Select
+                                            label="Category"
+                                            value={category}
+                                            error={errors?.category && true}
+                                            helperText={errors?.category}
+                                            onChange={e => handleChange(e, 'category')}
+                                        >
+                                            <MenuItem value="">All</MenuItem>
+                                            {categories.map((c) => (
+                                                <MenuItem key={c} value={c}>{c}</MenuItem>
+                                            ))}
+                                        </Select>
+                                        : editedData.category}
+                                </TableCell>
                                 <TableCell align="right">
-                                    <IconButton><EditIcon /></IconButton>
-                                    <IconButton color="error" onClick={() => setDeleteId(p.id)}><DeleteIcon /></IconButton>
+                                    <IconButton data-action="edit" color="success" data-id={p.id}>
+                                        {p.id === editingId ? <SaveOutlined onClick={e => handleSave(e, p.id)} /> : <EditIcon />}
+                                    </IconButton>
+                                    {p.id === editingId
+                                        ? <IconButton data-action="save" data-id={p.id} onClick={(e => setEditingId(null))}>
+                                            <Cancel />
+                                        </IconButton>
+                                        : <IconButton data-action="delete" color="error" data-id={p.id}>
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    }
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -128,6 +200,52 @@ export default function AdminProducts() {
                     <Button color="error" variant="contained" onClick={handleDelete}>Delete</Button>
                 </DialogActions>
             </Dialog>
-        </Paper>
+
+            <Dialog open={addOpen} onClose={() => setAddOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle>Add new product</DialogTitle>
+                <form onSubmit={e => {
+                    setErrors(null)
+                    handleAdd(e).then(res => {
+                        if (res && Object.keys(res)?.length) return setErrors(res)
+                        e.target.reset()
+                        setAddOpen(false)
+                    })
+                }} noValidate>
+                    <DialogContent>
+                        <Grid container spacing={2}>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField fullWidth required name="title" label="Title"
+                                    error={errors?.title} helperText={errors?.title} />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField fullWidth required name="description" label="Description" multiline rows={2}
+                                    error={errors?.description} helperText={errors?.description} />
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <FormControl fullWidth required error={errors?.category}>
+                                    <InputLabel>Category</InputLabel>
+                                    <Select name="category" label="Category" defaultValue="">
+                                        {categories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                                    </Select>
+                                    {errors?.category && <FormHelperText>{errors?.category}</FormHelperText>}
+                                </FormControl>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField fullWidth required name="price" type="number" label="Price"
+                                    error={!!errors?.price} helperText={errors?.price} />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField fullWidth required name="stock" type="number" label="Stock"
+                                    error={errors?.stock} helperText={errors?.stock} />
+                            </Grid>
+                        </Grid>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setAddOpen(false)}>Cancel</Button>
+                        <Button color="success" variant="contained" type="submit">Add</Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+        </Paper >
     )
 }

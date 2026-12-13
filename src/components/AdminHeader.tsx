@@ -22,7 +22,7 @@ export default function AdminHeader() {
                 <Box sx={{ display: 'flex', gap: 1, bgcolor: 'action.hover', p: 0.5, borderRadius: 2 }}>
                     <Button
                         onClick={e => {
-                            localStorage.removeItem('credentials')
+                            localStorage.clear()
                             navigate('/login', {replace: true})
                         }}
                         startIcon={<Logout />}

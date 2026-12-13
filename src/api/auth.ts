@@ -14,7 +14,6 @@ export async function loginUser(username: string | any, password: string | any) 
     if (data.message) throw new Error(data.message)
     if (!data.accessToken) throw new Error('Failed to Login! Please Try Again')
     localStorage.setItem('credentials', JSON.stringify(data))
-    console.log(data)
     return data
 }
 

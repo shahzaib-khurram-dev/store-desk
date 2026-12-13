@@ -27,9 +27,7 @@ export async function fetchProducts(options: any, signal: AbortSignal) {
     return products
 }
 
-export async function fetchCategories() {
-    return await (await fetch(`${BASE_URL}/products/category-list`)).json()
-}
+export const fetchCategories = async () => await (await fetch(`${BASE_URL}/products/category-list`)).json()
 
 export async function fetchProduct(id: any) {
     const res = await fetch(`${BASE_URL}/products/${id}`)
@@ -43,23 +41,50 @@ export async function fetchRelatedProducts(category: string) {
     return await res.json()
 }
 
-export async function updateProduct(id: number, data: any) {
+export async function updateProduct(id: number, data: any, retry = 0) {
+    const cred = JSON.parse(localStorage.getItem('credentials'))
+    const err = {}
+    Object.entries(data).forEach(([key, value]) => {
+        if ((key === 'title' || key === 'brand' || key === 'category') && !value) {
+            err[key] = 'field is required'
+            return true
+        }
+        if (key === 'price' && parseFloat(value || 0) < 0.10) {
+            err[key] = 'price is incorrect'
+            return true
+        }
+        if (key === 'stock' && parseInt(value || 0) < 1) {
+            err[key] = 'stock is incorrect'
+            return true
+        }
+    })
+    if (Object.keys(err).length > 0) return err
     const res = await fetch(`${BASE_URL}/products/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cred.accessToken}` },
+        body: JSON.stringify({ ...data, price: parseFloat(data.price), stock: parseInt(data.stock) }),
     })
+    if (res.status === 401) {
+        if (retry >= 1) throw new Error("Failed to update")
+        await refreshAccessToken()
+        return await updateProduct(id, data, retry + 1)
+    }
     if (!res.ok) throw new Error("Couldn't update product")
     return await res.json()
 }
 
-export async function addProduct(data: any) {
+export async function addProduct(prod: any, retry = 0) {
+    const cred = JSON.parse(localStorage.getItem('credentials'))
     const res = await fetch(`${BASE_URL}/products/add`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cred.accessToken}` },
+        body: JSON.stringify(prod),
     })
-    if (!res.ok) throw new Error("Couldn't add product")
+    if (res.status === 401) {
+        if (retry > 1) throw new Error("Couldn't Add products")
+        await refreshAccessToken()
+        return await addProduct(prod, retry + 1)
+    }
     return await res.json()
 }
 
@@ -72,10 +97,9 @@ export async function deleteProduct(id: number, retry = 0) {
         }
     })
     if (res.status === 401) {
-        if (retry > 1) throw new Error("Couldn't delete roducts")
+        if (retry > 1) throw new Error("Couldn't delete products")
         await refreshAccessToken()
         return await deleteProduct(id, retry + 1)
     }
-    const data = await res.json()
-    return data
+    return await res.json()
 }

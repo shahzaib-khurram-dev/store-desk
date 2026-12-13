@@ -69,7 +69,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
     const navigate = useNavigate()
     const location = useLocation()
     const [search, setSearch] = React.useState('')
-    const { cart } = useCart()
+    const { cart, setCart } = useCart()
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -110,6 +110,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
                     localStorage.clear()
+                    setCart(null)
                     navigate('/', { replace: true })
                     handleMenuClose()
                 }}>
@@ -164,6 +165,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
                     localStorage.clear()
+                    setCart(null)
                     navigate('/', { replace: true })
                     handleMenuClose()
                 }}>

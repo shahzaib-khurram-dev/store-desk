@@ -1,6 +1,6 @@
-import { Box, Card, CardContent, Divider, Grid, List, ListItem, ListItemText, Paper, Typography } from "@mui/material";
-import { getAdminDashboardInfo } from "../api/adminApi";
-import { useEffect, useState } from "react";
+import { Box, Card, CardContent, Grid, List, ListItem, ListItemText, Paper, Typography } from "@mui/material";
+import { getAdminDashboardInfo, getUsers } from "../api/adminApi";
+import { useEffect, useMemo, useState } from "react";
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import PeopleIcon from '@mui/icons-material/People'
 import StarIcon from '@mui/icons-material/Star'
@@ -10,19 +10,26 @@ import { Avatar, Chip } from '@mui/material'
 export default function AdminDashboard() {
     const [productData, setProductData] = useState(null)
     const [sortedByStock, setSortedByStock] = useState(null)
-    const categories = {}
+    const [totalUsers, setTotalUsers] = useState(null)
     const ratings = productData?.products.filter(p => p.rating > 0)
     const lowStock = productData?.products.filter(p => p.stock < 10)
 
-    productData?.products.forEach(p => {
-        categories[p.category] = (categories[p.category] || 0) + 1
-    })
-    const byCategory = Object.entries(categories).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    const byCategory = useMemo(() => {
+        const categories = {}
+        productData?.products.forEach(p => {
+            categories[p.category] = (categories[p.category] || 0) + 1
+        })
+        return Object.entries(categories).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    }, [productData])
 
     useEffect(() => {
         getAdminDashboardInfo().then(res => {
             setProductData(res[0])
             setSortedByStock(res[1])
+        })
+        getUsers().then(res => {
+            console.log('run', res)
+            setTotalUsers(res)
         })
     }, [])
 
@@ -54,7 +61,7 @@ export default function AdminDashboard() {
                             <Typography color="text.secondary" sx={{ fontSize: 14 }}>Total Users</Typography>
                             <PeopleIcon sx={{ color: '#9c27b0' }} />
                         </Box>
-                        <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>208</Typography>
+                        <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>{totalUsers?.total}</Typography>
                     </CardContent>
                 </Card>
             </Grid>
