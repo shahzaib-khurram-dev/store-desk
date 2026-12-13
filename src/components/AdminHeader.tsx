@@ -1,13 +1,19 @@
-import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material'
+import { AppBar, Toolbar, Typography, Button, Box, IconButton, useTheme } from '@mui/material'
 import DashboardIcon from '@mui/icons-material/Dashboard'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import { Avatar } from '@mui/material'
 import { NavLink, useNavigate } from 'react-router'
-import { Logout } from '@mui/icons-material'
+import { DarkModeOutlined, LightModeOutlined, Logout } from '@mui/icons-material'
+import { useCurrency } from '../contexts/CurrencyContext'
+import { useThemePref } from '../contexts/ThemeContext'
 
 export default function AdminHeader() {
     const navigate = useNavigate()
     const cred = JSON.parse(localStorage.getItem('credentials')!)
+    const { toggleCurrency, currency } = useCurrency()
+    const { toggleMode } = useThemePref()
+    const { palette: { mode } } = useTheme()
+
     return (
         <AppBar position="sticky" color="default" elevation={0} sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
             <Toolbar sx={{ maxWidth: 1100, width: '100%', mx: 'auto', px: 2 }}>
@@ -20,10 +26,28 @@ export default function AdminHeader() {
                 </Box>
 
                 <Box sx={{ display: 'flex', gap: 1, bgcolor: 'action.hover', p: 0.5, borderRadius: 2 }}>
+                    <IconButton
+                        size="small"
+                        color="inherit"
+                        onClick={toggleCurrency}
+                    >
+                        {
+                            currency === 'pkr' ? 'USD' : 'PKR'
+                        }
+                    </IconButton>
+                    <IconButton
+                        size="large"
+                        color="inherit"
+                        onClick={toggleMode}
+                    >
+                        {
+                            mode === 'light' ? <DarkModeOutlined /> : <LightModeOutlined />
+                        }
+                    </IconButton>
                     <Button
                         onClick={e => {
                             localStorage.clear()
-                            navigate('/login', {replace: true})
+                            navigate('/login', { replace: true })
                         }}
                         startIcon={<Logout />}
                         sx={{
