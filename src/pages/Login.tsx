@@ -28,8 +28,19 @@ export default function Login() {
         }
 
         try {
-            await loginUser(fd.username, fd.password)
-            navigate(backTo, { replace: true })
+            const res = await loginUser(fd.username, fd.password)
+            if (res.role === 'admin' && backTo === '/') {
+                navigate('/admin', { replace: true })
+                return
+            }
+            if (res.role === 'user' && !backTo.includes('admin')) {
+                navigate(backTo, { replace: true })
+                return
+            }
+            else {
+                navigate('/', { replace: true })
+                return
+            }
         } catch (e: any) {
             setError(e.message)
         }

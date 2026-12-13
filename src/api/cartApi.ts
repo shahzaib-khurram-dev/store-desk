@@ -15,10 +15,7 @@ export async function editCart(cartId = null, items) {
     })
     if (res.status === 401) {
         await refreshAccessToken()
-        res = await editCart(cartId, items)
-        const data = await res.json()
-        localStorage.setItem('cart', JSON.stringify(data))
-        return data
+        return await editCart(cartId, items)
     }
     const data = await res.json()
     localStorage.setItem('cart', JSON.stringify(data))

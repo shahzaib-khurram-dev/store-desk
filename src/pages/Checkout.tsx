@@ -5,14 +5,26 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import ErrorBoundary from '../components/ErrorBoundary'
+import { useEffect } from 'react'
+import { isLoggedIn } from '../api/auth'
 
 export default function Checkout() {
     const location = useLocation()
+    const navigate = useNavigate()
     const active = location.pathname === '/checkout/address'
         ? 0
         : location.pathname === '/checkout/payment'
             ? 1 : location.pathname === '/checkout/review' ? 2 : ''
+
+    useEffect(() => {
+        isLoggedIn()
+            .then(res => {
+                !res && navigate('/login', { state: { from: '/cart' } })
+                return null
+            })
+    }, [])
 
     return <Box sx={{ maxWidth: 1100, mx: 'auto', px: 2, py: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800 }} gutterBottom>
@@ -37,7 +49,9 @@ export default function Checkout() {
         <Grid container spacing={2} sx={{ alignItems: "center", justifyContent: 'center' }}>
             <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
-                    <Outlet></Outlet>
+                    <ErrorBoundary>
+                        <Outlet></Outlet>
+                    </ErrorBoundary>
                 </Stack>
             </Grid>
         </Grid>

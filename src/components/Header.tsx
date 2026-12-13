@@ -69,7 +69,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
     const navigate = useNavigate()
     const location = useLocation()
     const [search, setSearch] = React.useState('')
-    const { cart } = useCart()
+    const { cart, setCart } = useCart()
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -110,6 +110,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
                     localStorage.clear()
+                    setCart(null)
                     navigate('/', { replace: true })
                     handleMenuClose()
                 }}>
@@ -145,18 +146,6 @@ export default function PrimarySearchAppBar({ setOptions }) {
                 <p>Cart</p>
             </MenuItem>
             <MenuItem>
-                <IconButton
-                    size="large"
-                    aria-label="show 17 new notifications"
-                    color="inherit"
-                >
-                    <Badge badgeContent={0} color="error">
-                        <NotificationsIcon />
-                    </Badge>
-                </IconButton>
-                <p>Notifications</p>
-            </MenuItem>
-            <MenuItem>
                 {!cred
                     ? <IconButton
                         size="large"
@@ -176,6 +165,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
                     localStorage.clear()
+                    setCart(null)
                     navigate('/', { replace: true })
                     handleMenuClose()
                 }}>
@@ -201,22 +191,13 @@ export default function PrimarySearchAppBar({ setOptions }) {
         <Box sx={{ flexGrow: 1 }}>
             <AppBar position="static">
                 <Toolbar>
-                    <IconButton
-                        size="large"
-                        edge="start"
-                        color="inherit"
-                        aria-label="open drawer"
-                        sx={{ mr: 2 }}
-                    >
-                        <MenuIcon />
-                    </IconButton>
                     <Typography
                         variant="h6"
                         noWrap
                         component="div"
                         sx={{ display: { xs: 'none', sm: 'block' } }}
                     >
-                        MUI
+                        Store Desk
                     </Typography>
                     <Search>
                         <SearchIconWrapper>
