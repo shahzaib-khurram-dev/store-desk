@@ -1,7 +1,6 @@
 import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import { CssBaseline } from '@mui/material'
 import App from './App.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
@@ -10,6 +9,8 @@ import ProductDetails from './pages/ProductDetails.tsx'
 import CartProvider from './contexts/CartContext.tsx'
 import CheckoutProvider from './contexts/CheckoutContext.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
+import AppThemeProvider from './contexts/ThemeContext.tsx'
+import CurrencyProvider from './contexts/CurrencyContext.tsx'
 
 const Checkout = lazy(() => import('./pages/Checkout.tsx'))
 const ShippingAddress = lazy(() => import('./components/ShippingAddress.tsx'))
@@ -101,9 +102,11 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CssBaseline />
-    <RouterProvider router={router}>
-
-    </RouterProvider>
-  </StrictMode>,
+    <AppThemeProvider>
+      <CurrencyProvider>
+        <RouterProvider router={router}>
+        </RouterProvider>
+      </CurrencyProvider>
+    </AppThemeProvider>
+  </StrictMode >
 )

@@ -9,10 +9,12 @@ import Divider from '@mui/material/Divider'
 import { useNavigate } from 'react-router'
 import { useCheckout } from '../contexts/CheckoutContext'
 import { useCart } from '../contexts/CartContext'
+import { useCurrency } from '../contexts/CurrencyContext'
 
 export default function ReviewOrder() {
     const navigate = useNavigate()
-    const { error, details, setDetails, handleSubmit } = useCheckout()
+    const { details } = useCheckout()
+    const { formatCur } = useCurrency()
     const { cart } = useCart()
 
     return <Paper component="form" sx={{ p: 3, borderRadius: 3 }}>
@@ -30,7 +32,7 @@ export default function ReviewOrder() {
                         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{prod.title}</Typography>
                         <Typography variant="body2" color="text.secondary">Quantity: {prod.quantity}</Typography>
                     </Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>${prod.discountedTotal}</Typography>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{formatCur(prod.discountedTotal)}</Typography>
                 </Box>
             })
         }
