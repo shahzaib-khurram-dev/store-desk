@@ -1,4 +1,3 @@
-import { RadioButtonUnchecked } from "@mui/icons-material";
 import { createContext, useContext, useState } from "react";
 
 const CheckoutContext = createContext(null)
@@ -68,7 +67,6 @@ export default function CheckoutProvider({ children }) {
         e.preventDefault()
         const err = {}
         const obj = Object.fromEntries(new FormData(e.target))
-        console.log(Object.entries(obj))
         Object.entries(obj).forEach(([key, value]) => {
             rules[key]?.some(rule => {
                 if (rule.required && !value.trim()) {

@@ -1,6 +1,7 @@
 import { Outlet, useSearchParams } from "react-router"
 import Header from './components/Header'
 import { useState } from "react"
+import ErrorBoundary from './components/ErrorBoundary.tsx'
 
 function App() {
   const [data, setData] = useState(null)
@@ -8,8 +9,10 @@ function App() {
 
   return <>
     <Header setOptions={setOptions} />
-    <Outlet context={{ data, options, setData, setOptions }}  >
-    </Outlet>
+    <ErrorBoundary>
+      <Outlet context={{ data, options, setData, setOptions }}  >
+      </Outlet>
+    </ErrorBoundary>
   </>
 }
 

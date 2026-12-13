@@ -21,7 +21,6 @@ import { useEffect } from 'react'
 export default function Cart() {
     const { cart, handleCart } = useCart()
     const navigate = useNavigate()
-    const location = useLocation()
 
     useEffect(() => {
         isLoggedIn()
@@ -102,7 +101,7 @@ export default function Cart() {
                                                 ${item.total}
                                             </Typography>
                                         )}
-                                        <IconButton color="error" size="small" onClick={e => handleCart(e, item.id, item.quantity, true)} aria-label="Remove item" sx={{ mt: 0.5 }}>
+                                        <IconButton color="error" size="small" onClick={e => handleCart(e, item.id, 0)} aria-label="Remove item" sx={{ mt: 0.5 }}>
                                             <DeleteOutlinedIcon />
                                         </IconButton>
                                     </Box>
@@ -138,7 +137,7 @@ export default function Cart() {
                         </Box>
 
                         <Button fullWidth variant="contained" size="large" disabled={products.length === 0} sx={{ mb: 1, borderRadius: 2, py: 1.4, textTransform: 'none', fontWeight: 700 }}
-                        onClick={e => navigate('/checkout/address')}
+                            onClick={e => navigate('/checkout/address')}
                         >
                             Checkout • ${total.toFixed(2)}
                         </Button>

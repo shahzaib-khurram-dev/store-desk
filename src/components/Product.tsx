@@ -6,9 +6,6 @@ import CardMedia from "@mui/material/CardMedia";
 import Chip from "@mui/material/Chip";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
-import { addToCart, editCart } from "../api/cartApi";
-import { isLoggedIn, refreshAccessToken } from "../api/auth";
-import { useState } from "react";
 import { useCart } from "../contexts/CartContext";
 
 interface productProp {

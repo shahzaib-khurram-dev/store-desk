@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { CssBaseline } from '@mui/material'
@@ -8,19 +8,26 @@ import Login from './pages/Login.tsx'
 import Cart from './pages/Cart.tsx'
 import ProductDetails from './pages/ProductDetails.tsx'
 import CartProvider from './contexts/CartContext.tsx'
-import Checkout from './pages/Checkout.tsx'
-import Summary from './pages/Summary.tsx'
-import ShippingAddress from './components/ShippingAddress.tsx'
-import PaymentDetails from './components/PaymentDetails.tsx'
-import ReviewOrder from './components/ReviewOrder.tsx'
 import CheckoutProvider from './contexts/CheckoutContext.tsx'
+import ErrorBoundary from './components/ErrorBoundary.tsx'
+
+const Checkout = lazy(() => import('./pages/Checkout.tsx'))
+const ShippingAddress = lazy(() => import('./components/ShippingAddress.tsx'))
+const PaymentDetails = lazy(() => import('./components/PaymentDetails.tsx'))
+const ReviewOrder = lazy(() => import('./components/ReviewOrder.tsx'))
+const Summary = lazy(() => import('./pages/Summary.tsx'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard.tsx'))
+const AdminProducts = lazy(() => import('./pages/AdminProducts.tsx'))
+const AdminLayout = lazy(() => import('./pages/AdminLayout.tsx'))
 
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <CartProvider>
-      <App />
-    </CartProvider>,
+    element: <ErrorBoundary>
+      <CartProvider>
+        <App />
+      </CartProvider>
+    </ErrorBoundary>,
     children: [
       {
         path: '/',
@@ -36,11 +43,13 @@ const router = createBrowserRouter([
       },
       {
         path: '/checkout',
-        element: <CheckoutProvider>
-          <CartProvider>
-            <Checkout />
-          </CartProvider>
-        </CheckoutProvider>,
+        element: <ErrorBoundary>
+          <CheckoutProvider>
+            <CartProvider>
+              <Checkout />
+            </CartProvider>
+          </CheckoutProvider>
+        </ErrorBoundary>,
         children: [
           {
             index: true,
@@ -68,7 +77,25 @@ const router = createBrowserRouter([
   },
   {
     path: '/login',
-    element: <Login />
+    element: <ErrorBoundary>
+      <Login />
+    </ErrorBoundary>
+  },
+  {
+    path: '/admin',
+    element: <ErrorBoundary>
+      <AdminLayout />
+    </ErrorBoundary>,
+    children: [
+      {
+        index: true,
+        element: <AdminDashboard />
+      },
+      {
+        path: '/admin/products',
+        element: <AdminProducts />
+      }
+    ]
   }
 ])
 
