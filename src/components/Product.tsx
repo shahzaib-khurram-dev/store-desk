@@ -7,6 +7,7 @@ import Chip from "@mui/material/Chip";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import { useCart } from "../contexts/CartContext";
+import { useCurrency } from "../contexts/CurrencyContext";
 
 interface productProp {
     id: number,
@@ -21,6 +22,7 @@ interface productProp {
 
 export default function Product({ id, image, title, category, price, rating }: productProp) {
     const { handleCart } = useCart()
+    const { formatCur } = useCurrency()
 
     return <Card variant="outlined" sx={{
         height: "440px",
@@ -58,7 +60,7 @@ export default function Product({ id, image, title, category, price, rating }: p
                 </Typography>
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 700, mt: 'auto', pt: 1 }}>
-                ${price.toLocaleString()}
+                {formatCur(price)}
             </Typography>
             <Button variant="contained" fullWidth sx={{ mt: 1, borderRadius: 2, textTransform: 'none', fontWeight: 600, py: 1 }}
                 onClick={e => {
