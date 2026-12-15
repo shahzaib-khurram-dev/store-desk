@@ -1,30 +1,18 @@
-import { refreshAccessToken } from "./auth"
+import { api } from "./axios"
 import { addProduct } from "./productApi"
-
-const BASE_URL = import.meta.env.VITE_API_URL
 
 export async function getAdminDashboardInfo() {
     const res = await Promise.all([
-        fetch(`${BASE_URL}/products?limit=0`).then(r => r.json()),
-        fetch(`${BASE_URL}/products?sortBy=stock&order=asc&limit=5`).then(r => r.json())
+        api.get('/products?limit=0'),
+        api.get('/products?sortBy=stock&order=asc&limit=5')
     ])
     return res
 }
 
-export async function getUsers(retry = 0) {
-    const cred = JSON.parse(localStorage.getItem('credentials'))
-    const res = await fetch(`${BASE_URL}/users`, {
-        method: 'GET',
-        headers: {
-            'Authorization': `Bearer ${cred.accessToken}`
-        }
-    })
-    if (res.status === 401) {
-        if (retry >= 1) throw new Error("Couldn't fetch users")
-        await refreshAccessToken()
-        return await getUsers(retry + 1)
-    }
-    return await res.json()
+export async function getUsers() {
+    const res = await api.get('/users')
+    if (res.message) throw new Error("Couldn't get users data")
+    return res
 }
 
 function validate(obj, err) {

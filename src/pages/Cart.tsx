@@ -25,11 +25,7 @@ export default function Cart() {
     const navigate = useNavigate()
 
     useEffect(() => {
-        isLoggedIn()
-            .then(res => {
-                !res && navigate('/login', { state: { from: '/cart' } })
-                return null
-            })
+        !isLoggedIn() && navigate('/login', { state: { from: '/cart' } })
     }, [])
 
     const products = cart?.products || []

@@ -22,7 +22,6 @@ export default function Home() {
 
         return () => controller.abort()
     }, [options])
-
     return <>
         <Box sx={{ mt: '2rem', mx: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Filters setOptions={setOptions} options={options} />
@@ -34,17 +33,18 @@ export default function Home() {
                     ? <Error title="Failed to load product" message="try again later" />
                     : data
                         ? data.products.map((product: any) => {
+                            const discountedPrice = (product.price * (1 - product.discountPercentage / 100))
                             return <Grid size={{ xs: 6, md: 4, sm: 3 }} key={product.id} >
                                 <Link to={`/products/${product.id}`}
                                     state={product}
                                     style={{ textDecoration: 'none' }}
-                                    onClick={e => e.target.closest('button')&& e.preventDefault()}
+                                    onClick={e => e.target.closest('button') && e.preventDefault()}
                                 >
                                     <Product
                                         id={product.id}
                                         image={product.thumbnail}
                                         title={product.title}
-                                        price={product.price}
+                                        price={discountedPrice}
                                         rating={product.rating}
                                         category={product.category}
                                         cart={cart}

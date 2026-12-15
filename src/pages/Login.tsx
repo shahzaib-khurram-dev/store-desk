@@ -17,7 +17,6 @@ export default function Login() {
     const navigate = useNavigate()
     const location = useLocation()
     const backTo = location.state?.from || '/'
-    console.log(location.state)
 
     async function handleSubmit(e: React.SubmitEvent) {
         e.preventDefault()
@@ -29,6 +28,7 @@ export default function Login() {
 
         try {
             const res = await loginUser(fd.username, fd.password)
+            console.log(res)
             if (res.role === 'admin' && backTo === '/') {
                 navigate('/admin', { replace: true })
                 return
@@ -42,6 +42,7 @@ export default function Login() {
                 return
             }
         } catch (e: any) {
+            console.log(e)
             setError(e.message)
         }
     }
