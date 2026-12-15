@@ -8,11 +8,7 @@ export default function AdminLayout() {
     const navigate = useNavigate()
 
     useEffect(() => {
-        isLoggedIn()
-            .then(res => {
-                !res && navigate('/login', { state: { from: '/admin' } })
-                return null
-            })
+        !isLoggedIn() && navigate('/login', { state: { from: '/cart' } })
     }, [])
 
     return (
