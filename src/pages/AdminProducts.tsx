@@ -38,8 +38,8 @@ export default function AdminProducts() {
 
         fetchProducts(params, controller.signal)
             .then((data) => {
-                setProducts(data.products)
-                setTotal(data.total)
+                setProducts(data?.products)
+                setTotal(data?.total)
             })
             .catch((err) => {
                 if (err.name !== 'AbortError') console.error(err)
@@ -53,8 +53,9 @@ export default function AdminProducts() {
 
     async function handleDelete() {
         if (deleteId == null) return
-        let res = await deleteProduct(deleteId)
-        res.status !== 401 && setProducts((prev) => prev.filter((p) => p.id !== deleteId))
+        const res = await deleteProduct(deleteId)
+        console.log(res)
+        res.isDeleted && setProducts((prev) => prev.filter((p) => p.id != deleteId))
         setDeleteId(null)
     }
 

@@ -43,7 +43,7 @@ export default function ProductDetails() {
     if (error) return <Error title="Not Found" message="ID can only be a number in the valid range" />
     if (!product) return <DetailSkeleton />
 
-    const discountedPrice = (product.price * (1 - product.discountPercentage / 100)).toLocaleString()
+    const discountedPrice = (product.price * (1 - product.discountPercentage / 100))
     return (
         <Container maxWidth="lg" sx={{ py: 4 }}>
             <Button startIcon={<ArrowBackIcon />} onClick={() => window.history.back()} sx={{ mb: 2 }}>
@@ -156,8 +156,9 @@ export default function ProductDetails() {
             </Typography>
 
             <Grid container spacing={2}>
-                {related.map((item: any) => (
-                    item.id != id && <Grid size={{ xs: 12, md: 3, sm: 6 }} key={item.id}>
+                {related.map((item: any) => {
+                    const discountedPrice = (item.price * (1 - item.discountPercentage / 100))
+                    return item.id != id && <Grid size={{ xs: 12, md: 3, sm: 6 }} key={item.id}>
                         <Card
                             component={Link}
                             to={`/products/${item.id}`}
@@ -174,12 +175,12 @@ export default function ProductDetails() {
                                     <Typography variant="caption" color="text.secondary">({item.rating})</Typography>
                                 </Box>
                                 <Typography variant="h6" sx={{ fontWeight: 700, mt: 1, color: 'text.primary' }}>
-                                    {formatCur(item.price)}
+                                    {formatCur(discountedPrice)}
                                 </Typography>
                             </CardContent>
                         </Card>
                     </Grid>
-                ))}
+                })}
             </Grid>
         </Container>
     )

@@ -19,11 +19,7 @@ export default function Checkout() {
             ? 1 : location.pathname === '/checkout/review' ? 2 : ''
 
     useEffect(() => {
-        isLoggedIn()
-            .then(res => {
-                !res && navigate('/login', { state: { from: '/cart' } })
-                return null
-            })
+        !isLoggedIn() && navigate('/login', { state: { from: '/cart' } })
     }, [])
 
     return <Box sx={{ maxWidth: 1100, mx: 'auto', px: 2, py: 4 }}>
