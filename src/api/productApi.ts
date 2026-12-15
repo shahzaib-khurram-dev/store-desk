@@ -1,4 +1,4 @@
-import { refreshAccessToken } from "./auth"
+import { api } from "./axios"
 
 const BASE_URL = import.meta.env.VITE_API_URL
 
@@ -21,28 +21,27 @@ export async function fetchProducts(options: any, signal: AbortSignal) {
 
     FINAL_URL += FINAL_URL.includes('?') ? `&limit=12&skip=${(page - 1) * 12}` : `?limit=12&skip=${(page - 1) * 12}`
 
-    const res = await fetch(FINAL_URL, { signal: signal })
-    if (!res.ok) throw new Error('Failed to Load Products')
-    const products = await res.json()
-    return products
+    const res = await api.get(FINAL_URL, { signal: signal })
+    if (res.message) throw new Error('Failed to Load Products')
+    return res
 }
 
-export const fetchCategories = async () => await (await fetch(`${BASE_URL}/products/category-list`)).json()
+export const fetchCategories = async () => await api.get('/products/category-list')
 
 export async function fetchProduct(id: any) {
-    const res = await fetch(`${BASE_URL}/products/${id}`)
-    if (!res.ok) throw new Error("Couldn't find product")
-    return await res.json()
+
+    const res = await api.get(`/products/${id}`)
+    if (res.message) throw new Error("Couldn't find product")
+    return res
 }
 
 export async function fetchRelatedProducts(category: string) {
-    const res = await fetch(`${BASE_URL}/products/category/${category}`)
-    if (!res.ok) throw new Error("No related Products")
-    return await res.json()
+    const res = await api.get(`/products/category/${category}`)
+    if (res.message) throw new Error("Couldn't find product")
+    return res
 }
 
 export async function updateProduct(id: number, data: any, retry = 0) {
-    const cred = JSON.parse(localStorage.getItem('credentials'))
     const err = {}
     Object.entries(data).forEach(([key, value]) => {
         if ((key === 'title' || key === 'brand' || key === 'category') && !value) {
@@ -59,47 +58,19 @@ export async function updateProduct(id: number, data: any, retry = 0) {
         }
     })
     if (Object.keys(err).length > 0) return err
-    const res = await fetch(`${BASE_URL}/products/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cred.accessToken}` },
-        body: JSON.stringify({ ...data, price: parseFloat(data.price), stock: parseInt(data.stock) }),
-    })
-    if (res.status === 401) {
-        if (retry >= 1) throw new Error("Failed to update")
-        await refreshAccessToken()
-        return await updateProduct(id, data, retry + 1)
-    }
-    if (!res.ok) throw new Error("Couldn't update product")
-    return await res.json()
+    const res = await api.put(`${BASE_URL}/products/${id}`, { ...data, price: parseFloat(data.price), stock: parseInt(data.stock) })
+    if (res.message) throw new Error("Couldn't update product")
+    return res
 }
 
-export async function addProduct(prod: any, retry = 0) {
-    const cred = JSON.parse(localStorage.getItem('credentials'))
-    const res = await fetch(`${BASE_URL}/products/add`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cred.accessToken}` },
-        body: JSON.stringify(prod),
-    })
-    if (res.status === 401) {
-        if (retry > 1) throw new Error("Couldn't Add products")
-        await refreshAccessToken()
-        return await addProduct(prod, retry + 1)
-    }
-    return await res.json()
+export async function addProduct(prod: any) {
+    const res = await api.post(`/products/add`, prod)
+    if (res.message) throw new Error('Could not add product')
+    return res
 }
 
 export async function deleteProduct(id: number, retry = 0) {
-    const cred = JSON.parse(localStorage.getItem('credentials'))
-    const res = await fetch(`${BASE_URL}/products/${id}`, {
-        method: 'DELETE',
-        headers: {
-            'Authorization': `Bearer ${cred.accessToken}`
-        }
-    })
-    if (res.status === 401) {
-        if (retry > 1) throw new Error("Couldn't delete products")
-        await refreshAccessToken()
-        return await deleteProduct(id, retry + 1)
-    }
-    return await res.json()
+    const res = await api.delete(`/products/${id}`)
+    if (res.message) throw new Error('Could not add product')
+    return res
 }
