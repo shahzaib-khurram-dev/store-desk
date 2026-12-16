@@ -1,8 +1,16 @@
 import axios from 'axios'
+<<<<<<< HEAD
 const BASE_URL = import.meta.env.VITE_API_URL
 
 export const api = axios.create({ baseURL: BASE_URL })
 let refreshPromise: Promise<string> | null = null
+=======
+import { logout } from './auth'
+const BASE_URL = import.meta.env.VITE_API_URL
+
+export const api = axios.create({ baseURL: BASE_URL })
+let refreshPromise = null
+>>>>>>> 0e06e072478c331ed3003edef97c3a0f13623aca
 
 function getNewToken() {
     if (refreshPromise) return refreshPromise
@@ -43,8 +51,12 @@ api.interceptors.response.use(
         switch (status) {
             case 401:
                 if (data.code === 'TOKEN_INVALID' || data.code === 'REFRESH_REVOKED') {
+<<<<<<< HEAD
                     localStorage.clear()
                     window.location.replace('/login')
+=======
+                    logout()
+>>>>>>> 0e06e072478c331ed3003edef97c3a0f13623aca
                     return Promise.reject(data)
                 }
                 if (data.code === 'TOKEN_EXPIRED') {
@@ -53,8 +65,12 @@ api.interceptors.response.use(
                         error.config.headers.Authorization = `Bearer ${newToken}`
                         return api(error.config)
                     } catch (err) {
+<<<<<<< HEAD
                         localStorage.clear()
                         window.location.replace('/login')
+=======
+                        logout()
+>>>>>>> 0e06e072478c331ed3003edef97c3a0f13623aca
                         return Promise.reject(err)
                     }
                 }

@@ -20,6 +20,8 @@ import { useTheme } from '@emotion/react';
 import { DarkModeOutlined, LightModeOutlined } from '@mui/icons-material';
 import { useThemePref } from '../contexts/ThemeContext';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { useProducts } from '../hooks/useProducts';
+import { logout } from '../api/auth';
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -60,7 +62,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     },
 }));
 
-export default function PrimarySearchAppBar({ setOptions }) {
+export default function PrimarySearchAppBar() {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [mobileMoreAnchorEl, setMobileMoreAnchorEl] =
         React.useState<null | HTMLElement>(null);
@@ -75,6 +77,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
     const { toggleMode } = useThemePref()
     const { palette: { mode } } = useTheme()
     const { toggleCurrency, currency } = useCurrency()
+    const { setSearchParams } = useProducts()
 
     const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -91,7 +94,7 @@ export default function PrimarySearchAppBar({ setOptions }) {
 
     const handleMobileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setMobileMoreAnchorEl(event.currentTarget);
-    };
+    }
 
     const menuId = 'primary-search-account-menu';
     const renderMenu = (
@@ -119,10 +122,9 @@ export default function PrimarySearchAppBar({ setOptions }) {
             }
             {
                 cred && <MenuItem sx={{ bgcolor: 'red', marginInline: '6px', borderRadius: '3.5px' }} onClick={() => {
-                    localStorage.clear()
                     setCart(null)
-                    navigate('/', { replace: true })
                     handleMenuClose()
+                    logout()
                 }}>
                     Logout
                 </MenuItem>
@@ -191,16 +193,31 @@ export default function PrimarySearchAppBar({ setOptions }) {
         </Menu>
     );
 
-    function handleInput(e: React.ChangeEvent) {
-        setOptions((prev: any) => {
-            const newOpt = new URLSearchParams(prev)
-            e.target.value === ''
-                ? newOpt.delete('search')
-                : newOpt.set('search', e.target.value.replace(' ', '%20'))
-            return newOpt
-        })
-        location.pathname !== '/' && navigate('/')
-        setSearch(e.target.value)
+    // function handleInput(e: React.ChangeEvent) {
+    //     setSearch(e.target.value)
+    //     setSearchParams((prev: any) => {
+    //         const newOpt = new URLSearchParams(prev)
+    //         e.target.value === ''
+    //             ? newOpt.delete('search')
+    //             : newOpt.set('search', e.target.value)
+    //         return newOpt
+    //     })
+    //     location.pathname !== '/' && navigate('/')
+    // }
+
+    const timer = React.useRef(null)
+
+    function debounceSearch(val: string, delay: number) {
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => {
+            setSearchParams((prev: any) => {
+                const newOpt = new URLSearchParams(prev)
+                val === ''
+                    ? newOpt.delete('search')
+                    : newOpt.set('search', val)
+                return newOpt
+            })
+        }, delay)
     }
 
     return (
@@ -221,7 +238,11 @@ export default function PrimarySearchAppBar({ setOptions }) {
                         </SearchIconWrapper>
                         <StyledInputBase
                             value={search}
-                            onChange={handleInput}
+                            onChange={e => {
+                                setSearch(e.target.value)
+                                debounceSearch(e.target.value, 400)
+                                location.pathname !== '/' && navigate('/')
+                            }}
                             placeholder="Search…"
                             inputProps={{ 'aria-label': 'search' }}
                         />

@@ -1,36 +1,23 @@
 import { Box, Card, CardContent, Grid, List, ListItem, ListItemText, Paper, Typography } from "@mui/material";
-import { getAdminDashboardInfo, getUsers } from "../api/adminApi";
-import { useEffect, useMemo, useState } from "react";
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import PeopleIcon from '@mui/icons-material/People'
 import StarIcon from '@mui/icons-material/Star'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import { Avatar, Chip } from '@mui/material'
+import { useAdminDashboard, useAdminUsersFetch } from "../hooks/useAdminDashboard";
 
 export default function AdminDashboard() {
-    const [productData, setProductData] = useState(null)
-    const [sortedByStock, setSortedByStock] = useState(null)
-    const [totalUsers, setTotalUsers] = useState(null)
+    const { data: productData } = useAdminDashboard()
+    const { data: totalUsers } = useAdminUsersFetch()
     const ratings = productData?.products.filter(p => p.rating > 0)
     const lowStock = productData?.products.filter(p => p.stock < 10)
 
-    const byCategory = useMemo(() => {
-        const categories = {}
-        productData?.products.forEach(p => {
-            categories[p.category] = (categories[p.category] || 0) + 1
-        })
-        return Object.entries(categories).sort((a, b) => b[1] - a[1]).slice(0, 5)
-    }, [productData])
 
-    useEffect(() => {
-        getAdminDashboardInfo().then(res => {
-            setProductData(res[0])
-            setSortedByStock(res[1])
-        })
-        getUsers().then(res => {
-            setTotalUsers(res)
-        })
-    }, [])
+    const categories = {}
+    productData?.products.forEach(p => {
+        categories[p?.category] = (categories[p?.category] || 0) + 1
+    })
+    const byCategory = Object.entries(categories)?.sort((a, b) => b[1] - a[1]).slice(0, 5)
 
     return <Box sx={{ maxWidth: 1100, mx: 'auto', mt: 4, px: 2 }}>
         <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
@@ -102,7 +89,7 @@ export default function AdminDashboard() {
             </Typography>
 
             <List disablePadding>
-                {byCategory.map((c, i) => (
+                {byCategory?.map((c, i) => (
                     <ListItem
                         key={i}
                         sx={{

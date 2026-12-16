@@ -7,41 +7,30 @@ import {
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useLocation, Link, useParams } from 'react-router'
-import { fetchProduct, fetchRelatedProducts } from '../api/productApi'
 import DetailSkeleton from '../components/DetailSkeleton'
 import Error from '../components/Error'
 import { useCart } from '../contexts/CartContext'
 import { useCurrency } from '../contexts/CurrencyContext'
+import { useProductDetails } from '../hooks/useProductDetails'
+import { useRelated } from '../hooks/useRelated'
 
 export default function ProductDetails() {
     const { id } = useParams()
     const location = useLocation()
-    const [product, setProduct] = useState(location.state)
-    const [related, setRelated] = useState([])
-    const [error, setError] = useState(null)
     const [qty, setQty] = useState(1)
     const { handleCart } = useCart()
     const { formatCur } = useCurrency()
-
+    const { data: product, isLoading, isError } = useProductDetails(id, location.state)
+    const { data: relatedData } = useRelated(product?.category ?? '')
+    const related = relatedData?.products ?? []
 
     useEffect(() => {
         setQty(1)
-        if (product) {
-            fetchRelatedProducts(product.category)
-        }
-        fetchProduct(id)
-            .then(data => {
-                setProduct(data)
-                fetchRelatedProducts(data.category)
-                    .then(res => setRelated(res.products))
-                    .catch(err => setError(err.message))
-            })
-            .catch(err => setError(err.message))
         window.scrollTo({ top: 0, behavior: 'instant' })
     }, [id])
 
-    if (error) return <Error title="Not Found" message="ID can only be a number in the valid range" />
-    if (!product) return <DetailSkeleton />
+    if (isError) return <Error title="Not Found" message="ID can only be a number in the valid range" />
+    if (isLoading || !product) return <DetailSkeleton />
 
     const discountedPrice = (product.price * (1 - product.discountPercentage / 100))
     return (
@@ -156,13 +145,13 @@ export default function ProductDetails() {
             </Typography>
 
             <Grid container spacing={2}>
-                {related.map((item: any) => {
+                {related?.map((item: any) => {
                     const discountedPrice = (item.price * (1 - item.discountPercentage / 100))
                     return item.id != id && <Grid size={{ xs: 12, md: 3, sm: 6 }} key={item.id}>
                         <Card
                             component={Link}
                             to={`/products/${item.id}`}
-                            state={item}
+                            state={item} // ✅ Keep this - this is what becomes initialData on next page
                             sx={{ textDecoration: 'none', height: '100%', display: 'block', '&:hover': { boxShadow: 4 } }}
                         >
                             <CardMedia component="img" height="180" image={item.thumbnail} alt={item.title} sx={{ objectFit: 'cover' }} />
