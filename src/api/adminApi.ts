@@ -2,10 +2,7 @@ import { api } from "./axios"
 import { addProduct } from "./productApi"
 
 export async function getAdminDashboardInfo() {
-    const res = await Promise.all([
-        api.get('/products?limit=0'),
-        api.get('/products?sortBy=stock&order=asc&limit=5')
-    ])
+    const res = await api.get('/products?limit=0')
     return res
 }
 

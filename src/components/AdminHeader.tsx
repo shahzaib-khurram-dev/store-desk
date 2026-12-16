@@ -6,6 +6,7 @@ import { NavLink, useNavigate } from 'react-router'
 import { DarkModeOutlined, LightModeOutlined, Logout } from '@mui/icons-material'
 import { useCurrency } from '../contexts/CurrencyContext'
 import { useThemePref } from '../contexts/ThemeContext'
+import { logout } from '../api/auth'
 
 export default function AdminHeader() {
     const navigate = useNavigate()
@@ -45,10 +46,7 @@ export default function AdminHeader() {
                         }
                     </IconButton>
                     <Button
-                        onClick={e => {
-                            localStorage.clear()
-                            navigate('/login', { replace: true })
-                        }}
+                        onClick={_ => logout()}
                         startIcon={<Logout />}
                         sx={{
                             color: 'text.secondary',

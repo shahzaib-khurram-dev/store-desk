@@ -6,26 +6,19 @@ import { Link, useOutletContext } from 'react-router'
 import CategoryMenu from '../components/CategoryMenu'
 import Filters from '../components/Filters'
 import ShimmerCard from '../components/ShimmerCard'
-import { useEffect, useState } from 'react'
-import { fetchProducts } from '../api/productApi'
+import { useState } from 'react'
 import Error from '../components/Error'
+import { useProducts } from '../hooks/useProducts'
 
 export default function Home() {
-    const { data, options, setData, setOptions, cart, setCart } = useOutletContext()
-    const [error, setError] = useState(null)
+    const { cart, setCart } = useOutletContext()
+    const [error] = useState(null)
+    const { data, setSearchParams, page } = useProducts()
 
-    useEffect(() => {
-        const controller = new AbortController()
-        fetchProducts(options, controller.signal)
-            .then(data => setData(data))
-            .catch(err => !controller.signal.aborted && setError(err.message))
-
-        return () => controller.abort()
-    }, [options])
     return <>
         <Box sx={{ mt: '2rem', mx: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Filters setOptions={setOptions} options={options} />
-            <CategoryMenu setOptions={setOptions} />
+            <Filters />
+            <CategoryMenu />
         </Box>
         <Grid container spacing={2} sx={{ margin: "2rem 1rem 0 1rem" }}>
             {
@@ -60,9 +53,9 @@ export default function Home() {
             <Pagination
                 count={Math.ceil(data?.total / 12)}
                 variant="outlined"
-                page={options.get('page') ? Number(options.get('page')) : 1}
+                page={page ? Number(page) : 1}
                 color="primary"
-                onChange={(e, v) => setOptions(prev => {
+                onChange={(e, v) => setSearchParams(prev => {
                     const newPage = new URLSearchParams(prev)
                     newPage.set('page', v.toString())
                     return newPage
