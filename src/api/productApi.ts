@@ -1,27 +1,29 @@
 import { api } from "./axios"
 
-const BASE_URL = import.meta.env.VITE_API_URL
+export async function fetchProducts(options: URLSearchParams, signal: AbortSignal) {
+    const search = options.get('search')
+    const category = options.get('category')
+    const sortBy = options.get('sortBy')
+    const order = options.get('order')
+    const page = Number(options.get('page') ?? 1)
+    const limit = 12
+    const skip = (page - 1) * limit
 
-export async function fetchProducts(options: any, signal: AbortSignal) {
-    let FINAL_URL = `${BASE_URL}/products`
-    const page = options.get('page') ?? 1
+    let url = '/products'
+    if (search) url = '/products/search'
+    else if (category) url = `/products/category/${category}`
 
-    FINAL_URL += options.get('search') ? `/search?q=${options.get('search')}` : ''
-    FINAL_URL += !options.get('category')
-        ? ''
-        : options.get('search')
-            ? `&category=${options.get('category')}`
-            : `/category/${options.get('category')}`
+    const res = await api.get(url, {
+        signal,
+        params: {
+            q: search || undefined,
+            sortBy: sortBy || undefined,
+            order: order || undefined,
+            limit,
+            skip,
+        },
+    })
 
-    if (options.get('sortBy'))
-        FINAL_URL += options.get('search') ? `&sortBy=${options.get('sortBy')}` : `?sortBy=${options.get('sortBy')}`
-
-    if (FINAL_URL.includes('sortBy'))
-        FINAL_URL += options.get('order') ? `&order=${options.get('order')}` : ''
-
-    FINAL_URL += FINAL_URL.includes('?') ? `&limit=12&skip=${(page - 1) * 12}` : `?limit=12&skip=${(page - 1) * 12}`
-
-    const res = await api.get(FINAL_URL, { signal: signal })
     if (res.message) throw new Error('Failed to Load Products')
     return res
 }
@@ -29,14 +31,13 @@ export async function fetchProducts(options: any, signal: AbortSignal) {
 export const fetchCategories = async () => await api.get('/products/category-list')
 
 export async function fetchProduct(id: any) {
-
     const res = await api.get(`/products/${id}`)
     if (res.message) throw new Error("Couldn't find product")
     return res
 }
 
-export async function fetchRelatedProducts(category: string) {
-    const res = await api.get(`/products/category/${category}`)
+export async function fetchRelatedProducts(category: string, signal) {
+    const res = await api.get(`/products/category/${category}`, { signal })
     if (res.message) throw new Error("Couldn't find product")
     return res
 }
@@ -44,7 +45,7 @@ export async function fetchRelatedProducts(category: string) {
 export async function updateProduct(id: number, data: any, retry = 0) {
     const err = {}
     Object.entries(data).forEach(([key, value]) => {
-        if ((key === 'title' || key === 'brand' || key === 'category') && !value) {
+        if ((key === 'title' || key === 'category') && !value) {
             err[key] = 'field is required'
             return true
         }
@@ -58,7 +59,7 @@ export async function updateProduct(id: number, data: any, retry = 0) {
         }
     })
     if (Object.keys(err).length > 0) return err
-    const res = await api.put(`${BASE_URL}/products/${id}`, { ...data, price: parseFloat(data.price), stock: parseInt(data.stock) })
+    const res = await api.put(`/products/${id}`, { ...data, price: parseFloat(data.price), stock: parseInt(data.stock) })
     if (res.message) throw new Error("Couldn't update product")
     return res
 }
@@ -69,7 +70,7 @@ export async function addProduct(prod: any) {
     return res
 }
 
-export async function deleteProduct(id: number, retry = 0) {
+export async function deleteProduct(id: number) {
     const res = await api.delete(`/products/${id}`)
     if (res.message) throw new Error('Could not add product')
     return res

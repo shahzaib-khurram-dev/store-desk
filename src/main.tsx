@@ -1,6 +1,7 @@
 import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import App from './App.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
@@ -11,6 +12,7 @@ import CheckoutProvider from './contexts/CheckoutContext.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
 import AppThemeProvider from './contexts/ThemeContext.tsx'
 import CurrencyProvider from './contexts/CurrencyContext.tsx'
+import { syncTabs } from './api/auth.ts';
 
 const Checkout = lazy(() => import('./pages/Checkout.tsx'))
 const ShippingAddress = lazy(() => import('./components/ShippingAddress.tsx'))
@@ -21,6 +23,8 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard.tsx'))
 const AdminProducts = lazy(() => import('./pages/AdminProducts.tsx'))
 const AdminLayout = lazy(() => import('./pages/AdminLayout.tsx'))
 
+const queryClient = new QueryClient();
+syncTabs()
 const router = createBrowserRouter([
   {
     path: '/',
@@ -102,11 +106,13 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppThemeProvider>
-      <CurrencyProvider>
-        <RouterProvider router={router}>
-        </RouterProvider>
-      </CurrencyProvider>
-    </AppThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <AppThemeProvider>
+        <CurrencyProvider>
+          <RouterProvider router={router}>
+          </RouterProvider>
+        </CurrencyProvider>
+      </AppThemeProvider>
+    </QueryClientProvider>
   </StrictMode >
 )

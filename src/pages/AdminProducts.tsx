@@ -1,26 +1,27 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import {
     Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
-    FormControl, Grid, IconButton, InputLabel, MenuItem, Pagination,
+    FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Pagination,
     Paper, Select, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
-import { fetchProducts, fetchCategories, deleteProduct, updateProduct } from '../api/productApi'
+import { deleteProduct, updateProduct } from '../api/productApi'
 import { handleAdd } from '../api/adminApi'
-import { Cancel, Description, SaveOutlined } from '@mui/icons-material'
+import { Cancel, SaveOutlined } from '@mui/icons-material'
 import { useCurrency } from '../contexts/CurrencyContext'
+import { useProducts } from '../hooks/useProducts'
+import { useCategories } from '../hooks/useCategories'
+import { useQueryClient } from '@tanstack/react-query'
 
 export default function AdminProducts() {
-    const [products, setProducts] = useState([])
-    const [categories, setCategories] = useState([])
-    const [page, setPage] = useState(1)
-    const [total, setTotal] = useState(0)
-    const [search, setSearch] = useState('')
-    const [category, setCategory] = useState('')
+    const { data, page, search, category, setSearchParams } = useProducts()
+    const { data: categories = [] } = useCategories()
+    const queryClient = useQueryClient()
     const [deleteId, setDeleteId] = useState(null)
+    const [input, setInput] = useState(search)
     const [addOpen, setAddOpen] = useState(null)
     const [errors, setErrors] = useState(null)
     const [editingId, setEditingId] = useState(null)
@@ -28,45 +29,42 @@ export default function AdminProducts() {
     const handleChange = (e: ChangeEvent, key: string) => setEditedData(prev => ({ ...prev, [key]: e.target.value }))
     const { formatCur } = useCurrency()
 
-    useEffect(() => {
-        const controller = new AbortController()
-        const params = new URLSearchParams({
-            page: String(page),
-            ...(search ? { search } : {}),
-            ...(category ? { category } : {}),
+    const setFilter = (updates) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev)
+            for (const [k, v] of Object.entries(updates)) {
+                if (!v) next.delete(k)
+                else next.set(k, v)
+            }
+            if (!('page' in updates)) next.set('page', '1')
+            return next
         })
+    }
 
-        fetchProducts(params, controller.signal)
-            .then((data) => {
-                setProducts(data?.products)
-                setTotal(data?.total)
-            })
-            .catch((err) => {
-                if (err.name !== 'AbortError') console.error(err)
-            })
-        return () => controller.abort()
-    }, [page, search, category])
+    const timer = useRef(null)
 
-    useEffect(() => {
-        fetchCategories().then(setCategories)
-    }, [])
+    function debounceSearch(val: string, delay: number) {
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => {
+            setFilter({ search: val })
+        }, delay)
+    }
 
     async function handleDelete() {
         if (deleteId == null) return
         const res = await deleteProduct(deleteId)
-        console.log(res)
-        res.isDeleted && setProducts((prev) => prev.filter((p) => p.id != deleteId))
+        if (res.isDeleted) {
+            queryClient.invalidateQueries({ queryKey: ['products'] })
+        }
         setDeleteId(null)
     }
 
     async function handleSave(e, id) {
-        let res
         setErrors(null)
         try {
-            res = await updateProduct(id, editedData)
-            console.log(res)
+            const res = await updateProduct(id, editedData)
             if (res.id) {
-                setProducts(prev => prev.map(p => p.id === res.id ? res : p))
+                queryClient.invalidateQueries({ queryKey: ['products'] })
                 setEditingId(null)
             } else {
                 setErrors(res)
@@ -88,15 +86,18 @@ export default function AdminProducts() {
                     label="Search products"
                     size="small"
                     fullWidth
-                    value={search}
-                    onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+                    value={input}
+                    onChange={(e) => {
+                        setInput(e.target.value)
+                        debounceSearch(e.target.value, 300)
+                    }}
                 />
                 <FormControl size="small" sx={{ minWidth: 180 }}>
                     <InputLabel>Category</InputLabel>
                     <Select
                         label="Category"
                         value={category}
-                        onChange={(e) => { setCategory(e.target.value); setPage(1) }}
+                        onChange={(e) => setFilter({ category: e.target.value })}
                     >
                         <MenuItem value="">All</MenuItem>
                         {categories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
@@ -122,7 +123,7 @@ export default function AdminProducts() {
                         const clicked = e.target.closest('[data-action]')
                         if (clicked?.dataset?.action === 'edit') {
                             setEditingId(Number(clicked.dataset.id))
-                            const item = products.find(p => p.id == clicked?.dataset?.id)
+                            const item = data?.products?.find(p => p.id == clicked?.dataset?.id)
                             setEditedData({
                                 title: item.title,
                                 category: item.category,
@@ -136,7 +137,7 @@ export default function AdminProducts() {
                         if (clicked?.dataset?.action === 'delete')
                             setDeleteId(clicked.dataset.id)
                     }}>
-                        {products.map((p) => (
+                        {data?.products?.map((p) => (
                             <TableRow key={p.id}>
                                 <TableCell>
                                     <Box component="img" src={p.thumbnail} alt={p.title} sx={{ width: 50, height: 50, objectFit: 'cover', borderRadius: 1 }} />
@@ -156,10 +157,7 @@ export default function AdminProducts() {
                                 <TableCell>
                                     {p.id === editingId
                                         ? <Select
-                                            label="Category"
-                                            value={category}
-                                            error={errors?.category && true}
-                                            helperText={errors?.category}
+                                            value={editedData?.category ?? ''}
                                             onChange={e => handleChange(e, 'category')}
                                         >
                                             <MenuItem value="">All</MenuItem>
@@ -167,7 +165,7 @@ export default function AdminProducts() {
                                                 <MenuItem key={c} value={c}>{c}</MenuItem>
                                             ))}
                                         </Select>
-                                        : editedData.category}
+                                        : p.category}
                                 </TableCell>
                                 <TableCell align="right">
                                     <IconButton data-action="edit" color="success" data-id={p.id}>
@@ -190,9 +188,9 @@ export default function AdminProducts() {
 
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
                 <Pagination
-                    count={Math.ceil(total / 12)}
+                    count={Math.ceil(data?.total / 12)}
                     page={page}
-                    onChange={(_, v) => setPage(v)}
+                    onChange={(_, v) => setFilter({ page: String(v) })}
                 />
             </Box>
 
@@ -210,6 +208,7 @@ export default function AdminProducts() {
                     setErrors(null)
                     handleAdd(e).then(res => {
                         if (res && Object.keys(res)?.length) return setErrors(res)
+                        queryClient.invalidateQueries({ queryKey: ['products'] })
                         e.target.reset()
                         setAddOpen(false)
                     })

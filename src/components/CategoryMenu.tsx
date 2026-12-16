@@ -3,15 +3,19 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select, { type SelectChangeEvent } from '@mui/material/Select';
 import { useEffect, useState } from 'react';
-import { fetchCategories } from '../api/productApi';
+import { useCategories } from '../hooks/useCategories';
+import { useProducts } from '../hooks/useProducts';
 
-export default function SelectAutoWidth({ setOptions }: any) {
-    const [categories, setCategories] = useState(null)
-    const [category, setCategory] = useState('');
+export default function SelectAutoWidth() {
+    const [category, setCategory] = useState('')
+    const { data: categories } = useCategories()
+    const { data, setSearchParams } = useProducts()
+    useEffect(() => setCategory(new URLSearchParams(location.search)?.get('category') || ''), [])
 
     const handleChange = (e: SelectChangeEvent) => {
         e.stopPropagation()
-        setOptions((prev: any) => {
+        setCategory(e.target.value)
+        setSearchParams((prev: any) => {
             const newOptions = new URLSearchParams(prev)
             e.target.value === 'All'
                 ? newOptions.delete('category')
@@ -19,13 +23,7 @@ export default function SelectAutoWidth({ setOptions }: any) {
             newOptions.set('page', '1')
             return newOptions
         })
-        setCategory(e.target.value);
     }
-
-    useEffect(() => {
-        fetchCategories()
-            .then(setCategories)
-    }, [])
 
     return (
         <div>
