@@ -11,76 +11,123 @@ import FormLabel from '@mui/material/FormLabel'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import CreditCardIcon from '@mui/icons-material/CreditCard'
-import { useCheckout } from '../contexts/CheckoutContext'
 import { useNavigate } from 'react-router'
-import { useState } from 'react'
+import { Controller, useFormContext, useFormState, useWatch } from 'react-hook-form'
+
+const cardFields = [
+    { name: 'nameOnCard', label: 'Name on Card', placeholder: 'John Doe', grid: { xs: 12 } },
+    { name: 'cardNumber', label: 'Card Number', placeholder: '4242 4242 4242 4242', grid: { xs: 12 } },
+    { name: 'expiry', label: 'Expiry Date', placeholder: 'MM / YY', grid: { xs: 12, sm: 6 } },
+    { name: 'cvv', label: 'CVV', placeholder: '123', grid: { xs: 12, sm: 6 } },
+]
+
+const cardRules = {
+    nameOnCard: {
+        required: 'Account Title is Required',
+        pattern: { value: /^[a-zA-Z ]+$/, message: 'Incorrect Title' }
+    },
+    cardNumber: {
+        required: 'Card Number is Required',
+        pattern: { value: /^(?:\d[ -]*?){13,19}$/, message: 'Incorrect Card Number' }
+    },
+    expiry: {
+        required: 'Expiry Date is Required',
+        pattern: { value: /^(0[1-9]|1[0-2])\/\d{2}$/, message: 'Date is Incorrect' }
+    },
+    cvv: {
+        required: 'CVV is Required',
+        pattern: { value: /^\d{3,4}$/, message: 'CVV is Incorrect' }
+    }
+}
 
 export default function PaymentDetails() {
     const navigate = useNavigate()
-    const { error, details, setDetails, handleSubmit } = useCheckout()
-    const [method, setMethod] = useState(details?.payment?.paymentMethod ?? 'card')
+    const { control, trigger } = useFormContext()
+    const { errors } = useFormState({ control })
+    const method = useWatch({ control, name: 'paymentMethod' })
 
-    return <Paper component="form" sx={{ p: 3, borderRadius: 3 }} onSubmit={e => {
-        const fields = Object.fromEntries(new FormData(e.target))
-        if (handleSubmit(e)) {
-            const newDetails = { ...details, payment: fields }
-            setDetails(newDetails)
-            localStorage.setItem('details', JSON.stringify(newDetails))
+    const handleNext = async () => {
+        if (method === 'cod') {
             navigate('/checkout/review')
+            return
         }
-    }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-            <Avatar sx={{ bgcolor: 'primary.main', width: 28, height: 28, fontSize: 14 }}>2</Avatar>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>Payment Details</Typography>
-        </Box>
+        const isValid = await trigger(['nameOnCard', 'cardNumber', 'expiry', 'cvv'])
+        if (isValid) navigate('/checkout/review')
+    }
 
-        <FormControl component="fieldset" sx={{ mb: 3 }}>
-            <FormLabel component="legend">Payment Method</FormLabel>
-            <RadioGroup row value={method} name="paymentMethod" onChange={(e, v) => {
-                setMethod(v)
-                console.log(v)
-                setDetails(prev => ({ ...prev, payment: { ...prev.payment, paymentMethod: v } }))
-            }}>
-                <FormControlLabel value="card" control={<Radio />} label="Card" />
-                <FormControlLabel value="cod" control={<Radio />} label="Cash on Delivery" />
-            </RadioGroup>
-        </FormControl>
-        {
-            method === 'card' &&
-            <Grid container spacing={2}>
-                <Grid size={{ xs: 12 }}>
-                    <TextField fullWidth required name="nameOnCard" label="Name on Card" placeholder="John Doe" defaultValue={details?.payment?.nameOnCard ?? ''} error={error?.nameOnCard && true} helperText={error?.nameOnCard} />
+    return (
+        <Paper sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+                <Avatar sx={{ bgcolor: 'primary.main', width: 30, height: 30, fontSize: 14, fontWeight: 700 }}>2</Avatar>
+                <Box>
+                    <Typography variant="h6">Payment Details</Typography>
+                    <Typography variant="body2" color="text.secondary">How would you like to pay?</Typography>
+                </Box>
+            </Box>
+
+            <FormControl component="fieldset" sx={{ mb: 3, width: '100%' }}>
+                <FormLabel component="legend">Payment Method</FormLabel>
+                <Controller
+                    name="paymentMethod"
+                    control={control}
+                    render={({ field }) => (
+                        <RadioGroup
+                            row
+                            value={field.value}
+                            onChange={(e, v) => field.onChange(v)}
+                            onBlur={field.onBlur}
+                            sx={{ mt: 1, gap: 1.5 }}
+                        >
+                            <FormControlLabel value="card" control={<Radio />} label="Card" sx={{ border: 1.5, borderColor: method === 'card' ? 'primary.main' : 'divider', borderRadius: 3, px: 1.5, py: 0.5, m: 0, bgcolor: method === 'card' ? 'action.selected' : 'transparent' }} />
+                            <FormControlLabel value="cod" control={<Radio />} label="Cash on Delivery" sx={{ border: 1.5, borderColor: method === 'cod' ? 'primary.main' : 'divider', borderRadius: 3, px: 1.5, py: 0.5, m: 0, bgcolor: method === 'cod' ? 'action.selected' : 'transparent' }} />
+                        </RadioGroup>
+                    )}
+                />
+            </FormControl>
+
+            {method === 'card' && (
+                <Grid container spacing={2}>
+                    {cardFields.map((field) => (
+                        <Grid size={field.grid} key={field.name}>
+                            <Controller
+                                name={field.name}
+                                control={control}
+                                rules={cardRules[field.name]}
+                                render={({ field: { onChange, onBlur, value, ref } }) => (
+                                    <TextField
+                                        fullWidth
+                                        value={value ?? ''}
+                                        onChange={onChange}
+                                        onBlur={onBlur}
+                                        inputRef={ref}
+                                        label={field.label}
+                                        placeholder={field.placeholder}
+                                        type={field.name === 'cvv' ? 'password' : 'text'}
+                                        error={Boolean(errors?.[field.name])}
+                                        helperText={errors?.[field.name]?.message || ' '}
+                                        slotProps={field.name === 'cardNumber' ? { input: { endAdornment: <CreditCardIcon color="action" /> } } : undefined}
+                                    />
+                                )}
+                            />
+                        </Grid>
+                    ))}
                 </Grid>
-                <Grid size={{ xs: 12 }}>
-                    <TextField
-                        fullWidth
-                        required
-                        name="cardNumber"
-                        label="Card Number"
-                        error={error?.cardNumber && true}
-                        helperText={error?.cardNumber}
-                        defaultValue={details?.payment?.cardNumber ?? ''}
-                        placeholder="4242 4242 4242 4242"
-                        slotProps={{ input: { endAdornment: <CreditCardIcon color="action" /> } }}
-                    />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField fullWidth required name="expiry" label="Expiry Date" placeholder="MM / YY" defaultValue={details?.payment?.expiry ?? ''} error={error?.expiry && true} helperText={error?.expiry} />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField fullWidth required name="cvv" label="CVV" placeholder="123" type="password" defaultValue={details?.payment?.cvv ?? ''} error={error?.cvv && true} helperText={error?.cvv} />
-                </Grid>
-            </Grid>
-        }
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
-            <Button type="button" variant="outlined" size="large" onClick={(_ => {
-                navigate('/checkout/address')
-            })} >Back to Shipping</Button>
-            <Button type="submit" variant="contained" size="large" onClick={(_ => {
-                if ((details?.payment?.paymentMethod === 'card' && details?.payment?.cardNumber)
-                    || details.payment?.paymentMethod === 'cod')
-                    navigate('/checkout/review')
-            })} >Continue to Review</Button>
-        </Box>
-    </Paper>
+            )}
+
+            {method === 'cod' && (
+                <Typography variant="body2" color="text.secondary">
+                    You will pay in cash when your order arrives.
+                </Typography>
+            )}
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, mt: 3.5, flexWrap: 'wrap' }}>
+                <Button type="button" variant="outlined" size="large" onClick={() => navigate('/checkout/address')}>
+                    Back to Shipping
+                </Button>
+                <Button type="button" variant="contained" size="large" onClick={handleNext}>
+                    Continue to Review
+                </Button>
+            </Box>
+        </Paper>
+    )
 }

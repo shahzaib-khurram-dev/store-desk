@@ -1,37 +1,68 @@
-import Product from '../components/Product'
-import Pagination from '@mui/material/Pagination'
-import Box from '@mui/material/Box'
-import { Grid } from '@mui/material'
-import { Link, useOutletContext } from 'react-router'
-import CategoryMenu from '../components/CategoryMenu'
-import Filters from '../components/Filters'
-import ShimmerCard from '../components/ShimmerCard'
-import { useState } from 'react'
-import Error from '../components/Error'
-import { useProducts } from '../hooks/useProducts'
+import Box from '@mui/material/Box';
+import Grid from '@mui/material/Grid';
+import Pagination from '@mui/material/Pagination';
+import { Link, useOutletContext } from 'react-router';
+import CategoryMenu from '../components/CategoryMenu';
+import Error from '../components/Error';
+import Filters from '../components/Filters';
+import Product from '../components/Product';
+import ShimmerCard from '../components/ShimmerCard';
+import { useProducts } from '../hooks/useProducts';
 
 export default function Home() {
-    const { cart, setCart } = useOutletContext()
-    const [error] = useState(null)
-    const { data, setSearchParams, page } = useProducts()
+    const { cart, setCart } = useOutletContext();
+    const { data, setSearchParams, page } = useProducts();
 
-    return <>
-        <Box sx={{ mt: '2rem', mx: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Filters />
-            <CategoryMenu />
-        </Box>
-        <Grid container spacing={2} sx={{ margin: "2rem 1rem 0 1rem" }}>
-            {
-                error
-                    ? <Error title="Failed to load product" message="try again later" />
-                    : data
-                        ? data.products.map((product: any) => {
-                            const discountedPrice = (product.price * (1 - product.discountPercentage / 100))
-                            return <Grid size={{ xs: 6, md: 4, sm: 3 }} key={product.id} >
-                                <Link to={`/products/${product.id}`}
+    const currentPage = Number(page) || 1;
+    const totalPages = data ? Math.ceil(data.total / 12) : 0;
+
+    const handlePageChange = (_, value: number) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.set('page', value.toString());
+            return next;
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    return (
+        <Box sx={{ px: { xs: 2, sm: 3, md: 4 }, py: 3, maxWidth: 1440, mx: 'auto' }}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { xs: 'stretch', sm: 'center' },
+                    justifyContent: 'space-between',
+                    gap: { xs: 2, sm: 4 },
+                    width: '100%',
+                    mb: 3.5,
+                }}
+            >
+                <Box sx={{ display: 'flex', flexShrink: 0 }}>
+                    <Filters />
+                </Box>
+                <Box sx={{ display: 'flex', flexShrink: 0, ml: { sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
+                    <CategoryMenu />
+                </Box>
+            </Box>
+
+            {!data ? (
+                <ShimmerCard />
+            ) : data.products.length === 0 ? (
+                <Error title="No products found" message="Try clearing filters or choosing another category" />
+            ) : (
+                <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
+                    {data.products.map((product) => {
+                        const discountedPrice = product.price * (1 - product.discountPercentage / 100);
+                        return (
+                            <Grid key={product.id} size={{ xs: 6, sm: 4, md: 3 }}>
+                                <Link
+                                    to={`/products/${product.id}`}
                                     state={product}
-                                    style={{ textDecoration: 'none' }}
-                                    onClick={e => e.target.closest('button') && e.preventDefault()}
+                                    style={{ textDecoration: 'none', display: 'block', height: '100%' }}
+                                    onClick={(e) => {
+                                        if ((e.target as HTMLElement).closest('button')) e.preventDefault();
+                                    }}
                                 >
                                     <Product
                                         id={product.id}
@@ -45,22 +76,23 @@ export default function Home() {
                                     />
                                 </Link>
                             </Grid>
-                        })
-                        : <ShimmerCard />
-            }
-        </Grid>
-        <Box sx={{ display: "flex", justifyContent: "center", width: "100%", marginBlock: "2rem" }}>
-            <Pagination
-                count={Math.ceil(data?.total / 12)}
-                variant="outlined"
-                page={page ? Number(page) : 1}
-                color="primary"
-                onChange={(e, v) => setSearchParams(prev => {
-                    const newPage = new URLSearchParams(prev)
-                    newPage.set('page', v.toString())
-                    return newPage
-                })}
-            />
+                        );
+                    })}
+                </Grid>
+            )}
+
+            {totalPages > 1 && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4, mb: 2 }}>
+                    <Pagination
+                        count={totalPages}
+                        page={currentPage}
+                        onChange={handlePageChange}
+                        variant="outlined"
+                        color="primary"
+                        shape="rounded"
+                    />
+                </Box>
+            )}
         </Box>
-    </>
+    );
 }

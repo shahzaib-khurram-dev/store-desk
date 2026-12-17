@@ -1,67 +1,110 @@
 import Grid from '@mui/material/Grid'
 import Paper from '@mui/material/Paper'
-import Avatar from '@mui/material/Avatar'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import { useNavigate } from 'react-router'
-import { useCheckout } from '../contexts/CheckoutContext'
+import { Controller, useFormContext, useFormState } from 'react-hook-form'
 
+const fields = [
+    { name: 'firstName', label: 'First Name', placeholder: 'John', grid: { xs: 12, sm: 6 }, type: 'text' },
+    { name: 'lastName', label: 'Last Name', placeholder: 'Doe', grid: { xs: 12, sm: 6 }, type: 'text' },
+    { name: 'email', label: 'Email Address', placeholder: 'john@example.com', grid: { xs: 12 }, type: 'email' },
+    { name: 'phone', label: 'Phone Number', placeholder: '+92 300 1234567', grid: { xs: 12 }, type: 'tel' },
+    { name: 'address', label: 'Street Address', placeholder: 'House 12, Street 5', grid: { xs: 12 }, type: 'text' },
+    { name: 'city', label: 'City', placeholder: 'Mirpur', grid: { xs: 12, sm: 6 }, type: 'text' },
+    { name: 'state', label: 'State / Province', placeholder: 'Azad Kashmir', grid: { xs: 12, sm: 6 }, type: 'text' },
+    { name: 'zip', label: 'ZIP / Postal Code', placeholder: '10250', grid: { xs: 12, sm: 6 }, type: 'text' },
+    { name: 'country', label: 'Country', placeholder: 'Pakistan', grid: { xs: 12, sm: 6 }, type: 'text' },
+]
 
 export default function ShippingAddress() {
     const navigate = useNavigate()
-    const { error, details, setDetails, handleSubmit } = useCheckout()
-    return <Paper component="form" sx={{ p: 3, borderRadius: 3 }} onSubmit={e => {
-        const fields = Object.fromEntries(new FormData(e.target))
-        if (handleSubmit(e)) {
-            const newDetails = { ...details, shipping: fields }
-            setDetails(newDetails)
-            localStorage.setItem('details', JSON.stringify(newDetails))
-            navigate('/checkout/payment')
+    const { control, trigger } = useFormContext()
+    const { errors } = useFormState({ control })
+
+    const rules = {
+        firstName: {
+            required: 'First Name cannot be empty',
+            minLength: { value: 2, message: 'min length is 2 chars' },
+            maxLength: { value: 20, message: 'max length is 2 chars' }
+        },
+        lastName: {
+            required: 'Last Name cannot be empty',
+            minLength: { value: 2, message: 'min length is 2 chars' },
+            maxLength: { value: 20, message: 'max length is 2 chars' }
+        },
+        email: {
+            required: 'email cannot be empty',
+            pattern: { value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9._]+\.[a-zA-Z]{2,}$/, message: 'Invalid Email' }
+        },
+        phone: {
+            required: 'Phone Number is required',
+            pattern: { value: /^\+?\d{9,15}$/, message: 'Invalid Phone Number' }
+        },
+        address: {
+            required: 'Address cannot be empty',
+            minLength: { value: 5, message: 'min length is 5 chars' }
+        },
+        city: {
+            required: 'City cannot be empty',
+            minLength: { value: 3, message: 'min length is 3 chars' }
+        },
+        state: {
+            required: 'State cannot be empty',
+            minLength: { value: 2, message: 'min length is 2 chars' }
+        },
+        zip: {
+            required: 'ZIP code cannot be empty',
+            pattern: { value: /^\d{5}$/, message: 'Incorrect zip code' }
+        },
+        country: {
+            required: 'country cannot be empty',
+            minLength: { value: 2, message: 'min length is 2 chars' }
         }
-    }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-            <Avatar sx={{ bgcolor: 'primary.main', width: 28, height: 28, fontSize: 14 }}>1</Avatar>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>Shipping Address</Typography>
-        </Box>
+    }
 
-        <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="firstName" label="First Name" placeholder="John" defaultValue={details?.shipping?.firstName} error={error?.firstName && true} helperText={error?.firstName} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="lastName" label="Last Name" placeholder="Doe" defaultValue={details?.shipping?.lastName} error={error?.lastName && true} helperText={error?.lastName} />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-                <TextField fullWidth required name="email" type="email" label="Email Address" placeholder="john@example.com" defaultValue={details?.shipping?.email} error={error?.email && true} helperText={error?.email} />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-                <TextField fullWidth required name="phone" type="tel" label="Phone Number" placeholder="+92 300 1234567" defaultValue={details?.shipping?.phone} error={error?.phone && true} helperText={error?.phone} />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-                <TextField fullWidth required name="address" label="Street Address" placeholder="House 12, Street 5" defaultValue={details?.shipping?.address} error={error?.address && true} helperText={error?.address} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="city" label="City" placeholder="Mirpur" defaultValue={details?.shipping?.city} error={error?.city && true} helperText={error?.city} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="state" label="State / Province" placeholder="Azad Kashmir" defaultValue={details?.shipping?.state} error={error?.state && true} helperText={error?.state} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="zip" label="ZIP / Postal Code" placeholder="10250" defaultValue={details?.shipping?.zip} error={error?.zip && true} helperText={error?.zip} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField fullWidth required name="country" label="Country" placeholder="Pakistan" defaultValue={details?.shipping?.country} error={error?.country && true} helperText={error?.country} />
-            </Grid>
-        </Grid>
+    const handleSubmit = async () => {
+        const res = await trigger(['firstName', 'lastName', 'email', 'phone', 'address', 'zip', 'country', 'state', 'city'])
+        if (res) navigate('/checkout/payment')
+    }
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-            <Button type="submit" variant="contained" size="large" onClick={(_ => {
-                details.shipping ?? navigate('/checkout/address')
-            })}>
-                Continue to Payment
-            </Button>
-        </Box>
-    </Paper>
+    return (
+        <Paper sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+            <Grid container spacing={2}>
+                {fields.map((field) => (
+                    <Grid size={field.grid} key={field.name}>
+                        <Controller
+                            name={field.name}
+                            control={control}
+                            rules={rules[field.name]}
+                            render={({ field: { onChange, onBlur, value, ref } }) => (
+                                <TextField
+                                    fullWidth
+                                    value={value ?? ''}
+                                    onChange={onChange}
+                                    onBlur={onBlur}
+                                    inputRef={ref}
+                                    type={field.type}
+                                    label={field.label}
+                                    placeholder={field.placeholder}
+                                    error={Boolean(errors?.[field.name])}
+                                    helperText={errors?.[field.name]?.message || ' '}
+                                />
+                            )}
+                        />
+                    </Grid>
+                ))}
+            </Grid>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, mt: 3 }}>
+                <Button variant="outlined" size="large" onClick={() => navigate('/cart')}>
+                    Back to Cart
+                </Button>
+                <Button onClick={handleSubmit} variant="contained" size="large">
+                    Continue to Payment
+                </Button>
+            </Box>
+        </Paper>
+    )
 }
