@@ -24,7 +24,7 @@ export function logout() {
 export function syncTabs() {
     channel.onmessage = e => {
         if (e.data.type === 'LOGOUT') {
-            localStorage.removeItem('credentials')
+            localStorage.clear()
             window.location.replace('/')
         }
     }

@@ -8,11 +8,32 @@ import Stack from '@mui/material/Stack'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { useEffect } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { isLoggedIn } from '../api/auth'
 
 export default function Checkout() {
     const location = useLocation()
     const navigate = useNavigate()
+    const methods = useForm({
+        defaultValues: {
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            city: '',
+            state: '',
+            address: '',
+            zip: '',
+            country: '',
+            nameOnCard: '',
+            paymentMethod: 'card',
+            cardNumber: '',
+            expiry: '',
+            cvv: ''
+        },
+        mode: 'onChange'
+    })
+
     const active = location.pathname === '/checkout/address'
         ? 0
         : location.pathname === '/checkout/payment'
@@ -21,6 +42,8 @@ export default function Checkout() {
     useEffect(() => {
         !isLoggedIn() && navigate('/login', { state: { from: '/cart' } })
     }, [])
+
+
 
     return <Box sx={{ maxWidth: 1100, mx: 'auto', px: 2, py: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800 }} gutterBottom>
@@ -46,7 +69,9 @@ export default function Checkout() {
             <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
                     <ErrorBoundary>
-                        <Outlet></Outlet>
+                        <FormProvider {...methods}>
+                            <Outlet />
+                        </FormProvider>
                     </ErrorBoundary>
                 </Stack>
             </Grid>
