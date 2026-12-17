@@ -8,6 +8,7 @@ import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import { useCart } from "../contexts/CartContext";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { useToastStore } from "../store/toastStore";
 
 interface productProp {
     id: number,
@@ -23,6 +24,7 @@ interface productProp {
 export default function Product({ id, image, title, category, price, rating }: productProp) {
     const { handleCart } = useCart()
     const { formatCur } = useCurrency()
+    const showToast = useToastStore(s => s.showToast)
 
     return <Card variant="outlined" sx={{
         height: "440px",
@@ -66,6 +68,7 @@ export default function Product({ id, image, title, category, price, rating }: p
                 onClick={e => {
                     e.preventDefault()
                     e.stopPropagation()
+                    showToast('Added to Cart', 'success')
                     handleCart(e, id, 1)
                 }}
             >
